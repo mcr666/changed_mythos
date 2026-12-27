@@ -314,70 +314,68 @@ public class LatexChenhuang extends AdvancedHumanoidModel<ChenhuangEntity> {
 
         PartDefinition LeftCheek = CheekFur.addOrReplaceChild("LeftCheek", CubeListBuilder.create(), PartPose.offset(5.0F, 1.25F, 0.0F));
 
-        PartDefinition LeftCheek_r1 = LeftCheek.addOrReplaceChild("LeftCheek_r1", CubeListBuilder.create().texOffs(25, 61).addBox(0.45F, -3.0F, -1.0F, 0.0F, 2.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.95F, -21.15F, 22.25F, 0.1309F, 0.3403F, 0.0F));
+        PartDefinition LeftCheek_r1 = LeftCheek.addOrReplaceChild("LeftCheek_r1", CubeListBuilder.create().texOffs(25, 61).addBox(0.44F, -3.0F, -1.0F, 0.01F, 2.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.95F, -21.15F, 22.25F, 0.1309F, 0.3403F, 0.0F));
 
-        PartDefinition LeftCheek_r2 = LeftCheek.addOrReplaceChild("LeftCheek_r2", CubeListBuilder.create().texOffs(17, 61).addBox(0.45F, -2.0F, -1.0F, 0.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.85F, -21.25F, 20.95F, -0.1047F, 0.4451F, 0.0F));
+        PartDefinition LeftCheek_r2 = LeftCheek.addOrReplaceChild("LeftCheek_r2", CubeListBuilder.create().texOffs(17, 61).addBox(0.44F, -2.0F, -1.0F, 0.01F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.85F, -21.25F, 20.95F, -0.1047F, 0.4451F, 0.0F));
 
         PartDefinition RightCheek = CheekFur.addOrReplaceChild("RightCheek", CubeListBuilder.create(), PartPose.offset(-1.0F, 1.25F, 0.0F));
 
-        PartDefinition RightCheek_r1 = RightCheek.addOrReplaceChild("RightCheek_r1", CubeListBuilder.create().texOffs(25, 61).mirror().addBox(-0.45F, -3.0F, -1.0F, 0.0F, 2.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-0.95F, -21.15F, 22.25F, 0.1309F, -0.3403F, 0.0F));
+        PartDefinition RightCheek_r1 = RightCheek.addOrReplaceChild("RightCheek_r1", CubeListBuilder.create().texOffs(25, 61).mirror().addBox(-0.46F, -3.0F, -1.0F, 0.01F, 2.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-0.95F, -21.15F, 22.25F, 0.1309F, -0.3403F, 0.0F));
 
-        PartDefinition RightCheek_r2 = RightCheek.addOrReplaceChild("RightCheek_r2", CubeListBuilder.create().texOffs(17, 61).mirror().addBox(-0.45F, -2.0F, -1.0F, 0.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-0.85F, -21.25F, 20.95F, -0.1047F, -0.4451F, 0.0F));
+        PartDefinition RightCheek_r2 = RightCheek.addOrReplaceChild("RightCheek_r2", CubeListBuilder.create().texOffs(17, 61).mirror().addBox(-0.46F, -2.0F, -1.0F, 0.01F, 3.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-0.85F, -21.25F, 20.95F, -0.1047F, -0.4451F, 0.0F));
 
         PartDefinition headfur2 = head.addOrReplaceChild("headfur2", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.45F, -8.25F, -1.0036F, 0.0F, 0.0F));
 
-        PartDefinition headfur2_r1 = headfur2.addOrReplaceChild("headfur2_r1", CubeListBuilder.create().texOffs(116, 45).addBox(-1.0F, -14.1758F, -5.2462F, 3.0F, 2.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, 5.0F, -2.4F, -0.2356F, 0.0F, 0.0F));
+        PartDefinition headfur2_r1 = headfur2.addOrReplaceChild("headfur2_r1", CubeListBuilder.create().texOffs(116, 45).addBox(-1.0F, -14.1758F, -5.2462F, 3.0F, 2.0F, 0.01F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, 5.0F, -2.4F, -0.2356F, 0.0F, 0.0F));
 
-        PartDefinition headfur2_r2 = headfur2.addOrReplaceChild("headfur2_r2", CubeListBuilder.create().texOffs(108, 45).addBox(-1.0F, -16.1758F, -5.2462F, 3.0F, 2.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, 5.0F, -1.5F, -0.2356F, 0.0F, 0.0F));
+        PartDefinition headfur2_r2 = headfur2.addOrReplaceChild("headfur2_r2", CubeListBuilder.create().texOffs(108, 45).addBox(-1.0F, -16.1758F, -5.2462F, 3.0F, 2.0F, 0.01F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, 5.0F, -1.5F, -0.2356F, 0.0F, 0.0F));
 
-        PartDefinition headfur2_r3 = headfur2.addOrReplaceChild("headfur2_r3", CubeListBuilder.create().texOffs(100, 45).addBox(-1.0F, -14.1758F, -5.2462F, 3.0F, 2.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, 3.75F, -1.75F, -0.2356F, 0.0F, 0.0F));
+        PartDefinition headfur2_r3 = headfur2.addOrReplaceChild("headfur2_r3", CubeListBuilder.create().texOffs(100, 45).addBox(-1.0F, -14.1758F, -5.2462F, 3.0F, 2.0F, 0.01F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, 3.75F, -1.75F, -0.2356F, 0.0F, 0.0F));
 
         // ==== RightArm（原 body->right_arm，净偏移 (-5,2,0)）====
         PartDefinition right_arm = partdefinition.addOrReplaceChild("RightArm", CubeListBuilder.create().texOffs(108, 0).addBox(-3.0F, -2.0197F, -1.6284F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.0F))
                 .texOffs(0, 18).addBox(-3.0F, 7.8757F, -2.3076F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.1F))
                 .texOffs(16, 45).addBox(-3.0F, 7.8757F, -1.8076F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.1F))
                 .texOffs(16, 73).addBox(-3.0F, 7.3757F, -1.8076F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.1F))
-                .texOffs(0, 73).addBox(-3.0F, 7.3757F, -2.3076F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.1F)), PartPose.offset(-5.0F, 2.0F, 0.0F));
-
-        PartDefinition right_item = right_arm.addOrReplaceChild("right_item", CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, -2.0F, -9.0F, 0.0F, 4.0F, 11.0F, new CubeDeformation(0.0F)), PartPose.offset(-1.0F, 7.75F, -2.0F));
+                .texOffs(0, 73).addBox(-3.0F, 7.3757F, -2.3076F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.1F)), PartPose.offset(-5.1F, 2.0F, 0.0F));
 
         PartDefinition paw2 = right_arm.addOrReplaceChild("paw2", CubeListBuilder.create().texOffs(16, 18).addBox(4.0F, -0.48F, -0.48F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
-                .texOffs(20, 18).addBox(1.0F, -0.48F, -0.48F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
+                .texOffs(20, 18).addBox(1.2F, -0.48F, -0.48F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
                 .texOffs(24, 18).addBox(2.0F, -0.48F, 0.12F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
-                .texOffs(28, 18).addBox(3.0F, -0.48F, 0.12F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
+                .texOffs(28, 18).addBox(3.2F, -0.48F, 0.12F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
                 .texOffs(32, 18).addBox(2.0F, -0.58F, -2.28F, 2.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(2.0F, 9.6602F, -1.1484F, 0.0F, 3.1416F, 0.0F));
 
         PartDefinition legfur2 = right_arm.addOrReplaceChild("legfur2", CubeListBuilder.create(), PartPose.offsetAndRotation(0.75F, 0.6F, 3.85F, 0.4363F, 0.0F, 0.0F));
 
-        PartDefinition legfur_r1 = legfur2.addOrReplaceChild("legfur_r1", CubeListBuilder.create().texOffs(85, 39).addBox(-2.75F, -1.5F, 0.0F, 3.0F, 2.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, 4.0F, -3.15F, -0.2356F, 0.0F, 0.0F));
+        PartDefinition legfur_r1 = legfur2.addOrReplaceChild("legfur_r1", CubeListBuilder.create().texOffs(85, 39).addBox(-2.75F, -1.5F, 0.0F, 3.0F, 2.0F, 0.01F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, 4.0F, -3.15F, -0.2356F, 0.0F, 0.0F));
 
-        PartDefinition legfur_r2 = legfur2.addOrReplaceChild("legfur_r2", CubeListBuilder.create().texOffs(77, 39).addBox(-2.75F, -1.5F, 0.0F, 3.0F, 2.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, 2.5F, -2.5F, -0.2356F, 0.0F, 0.0F));
+        PartDefinition legfur_r2 = legfur2.addOrReplaceChild("legfur_r2", CubeListBuilder.create().texOffs(77, 39).addBox(-2.75F, -1.5F, 0.0F, 3.0F, 2.0F, 0.01F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, 2.5F, -2.5F, -0.2356F, 0.0F, 0.0F));
 
         // ==== LeftArm（原 body->left_arm，净偏移 (5,2,0)）====
         PartDefinition left_arm = partdefinition.addOrReplaceChild("LeftArm", CubeListBuilder.create().texOffs(40, 18).addBox(-1.0F, -2.0197F, -1.6284F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.0F))
                 .texOffs(80, 18).addBox(-1.0F, 7.8757F, -2.3076F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.1F))
                 .texOffs(108, 67).addBox(-1.0F, 7.3757F, -1.8076F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.1F))
                 .texOffs(92, 67).addBox(-1.0F, 7.3757F, -2.3076F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.1F))
-                .texOffs(32, 45).addBox(-1.0F, 7.8757F, -1.8076F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.1F)), PartPose.offset(5.0F, 2.0F, 0.0F));
-
-        PartDefinition left_item = left_arm.addOrReplaceChild("left_item", CubeListBuilder.create().texOffs(24, 0).addBox(0.0F, -2.0F, -9.0F, 0.0F, 4.0F, 11.0F, new CubeDeformation(0.0F)), PartPose.offset(1.0F, 7.75F, -2.0F));
+                .texOffs(32, 45).addBox(-1.0F, 7.8757F, -1.8076F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.1F)), PartPose.offset(5.1F, 2.0F, 0.0F));
 
         PartDefinition paw1 = left_arm.addOrReplaceChild("paw1", CubeListBuilder.create().texOffs(56, 18).addBox(-4.0F, -0.58F, -2.28F, 2.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
-                .texOffs(64, 18).addBox(-3.0F, -0.48F, 0.12F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
-                .texOffs(68, 18).addBox(-4.0F, -0.48F, 0.12F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
-                .texOffs(72, 18).addBox(-5.0F, -0.48F, -0.48F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
-                .texOffs(76, 18).addBox(-2.0F, -0.48F, -0.48F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F)), PartPose.offsetAndRotation(-2.0F, 9.6602F, -1.1484F, 0.0F, 3.1416F, 0.0F));
+                .texOffs(64, 18).addBox(-3.1F, -0.48F, 0.12F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
+                .texOffs(68, 18).addBox(-4.1F, -0.48F, 0.12F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
+                .texOffs(72, 18).addBox(-5.1F, -0.48F, -0.48F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
+                .texOffs(76, 18).addBox(-2.1F, -0.48F, -0.48F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F)), PartPose.offsetAndRotation(-2.0F, 9.6602F, -1.1484F, 0.0F, -3.1416F, 0.0F));
 
-        PartDefinition legfur = left_arm.addOrReplaceChild("legfur", CubeListBuilder.create(), PartPose.offsetAndRotation(2.75F, 0.6F, 3.85F, 0.4363F, 0.0F, 0.0F));
+        PartDefinition legfur = left_arm.addOrReplaceChild("legfur", CubeListBuilder.create(), PartPose.offsetAndRotation(-0.75F, 0.6F, 3.85F, 0.4363F, 0.0F, 0.0F));
 
-        PartDefinition legfur_r3 = legfur.addOrReplaceChild("legfur_r3", CubeListBuilder.create().texOffs(86, 39).addBox(-2.75F, -1.5F, 0.0F, 3.0F, 2.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, 4.0F, -3.15F, -0.2356F, 0.0F, 0.0F));
+        PartDefinition legfur_r3 = legfur.addOrReplaceChild("legfur_r3", CubeListBuilder.create().texOffs(86, 39).addBox(-0.25F, -1.5F, 0.0F, 3.0F, 2.0F, 0.01F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.5F, 4.0F, -3.15F, -0.2356F, 0.0F, 0.0F));
 
-        PartDefinition legfur_r4 = legfur.addOrReplaceChild("legfur_r4", CubeListBuilder.create().texOffs(78, 39).addBox(-2.75F, -1.5F, 0.0F, 3.0F, 2.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, 2.5F, -2.5F, -0.2356F, 0.0F, 0.0F));
+        PartDefinition legfur_r4 = legfur.addOrReplaceChild("legfur_r4", CubeListBuilder.create().texOffs(78, 39).addBox(-0.25F, -1.5F, 0.0F, 3.0F, 2.0F, 0.01F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.5F, 2.5F, -2.5F, -0.2356F, 0.0F, 0.0F));
 
         // ==== RightLeg（原 body->right_leg，净偏移 (-2,12,0)）====
-        // 0 尺寸占位立方体：Changed TransfurAnimator 要求肢体根骨骼至少有 1 个直接立方体，
-        // 否则变身插值 matchCubeCount 会产生 1:0 失衡导致 IndexOutOfBoundsException
-        PartDefinition right_leg = partdefinition.addOrReplaceChild("RightLeg", CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offset(-2.0F, 12.0F, 0.0F));
+        // 微小占位立方体：Changed TransfurAnimator 要求肢体根骨骼至少有 1 个直接立方体，
+        // 否则变身插值 matchCubeCount 会产生 1:0 失衡导致 IndexOutOfBoundsException。
+        // 须用 0.01 微尺寸而非 0 尺寸：LatexParticlesLayer 按视觉体积加权随机采样立方体，
+        // 全零权重立方体会使 getRandomCubeWeighted 越界崩溃（运行期随机触发）。
+        PartDefinition right_leg = partdefinition.addOrReplaceChild("RightLeg", CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, 0.0F, 0.0F, 0.01F, 0.01F, 0.01F, new CubeDeformation(0.0F)), PartPose.offset(-2.0F, 12.0F, 0.0F));
 
         PartDefinition RightCalf_r1_r1 = right_leg.addOrReplaceChild("RightCalf_r1_r1", CubeListBuilder.create().texOffs(112, 18).addBox(-4.49F, -9.375F, 0.4F, 4.0F, 6.0F, 4.0F, new CubeDeformation(-0.05F)), PartPose.offsetAndRotation(-3.0F, 7.6724F, 6.3425F, 2.2689F, 0.0F, 3.1416F));
 
@@ -394,7 +392,7 @@ public class LatexChenhuang extends AdvancedHumanoidModel<ChenhuangEntity> {
                 .texOffs(48, 34).addBox(-12.0F, 9.1F, -1.9F, 2.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-11.5F, 2.0257F, -1.5826F, -3.1416F, 0.0F, 3.1416F));
 
         // ==== LeftLeg（原 body->left_leg，净偏移 (2,12,0)）====
-        PartDefinition left_leg = partdefinition.addOrReplaceChild("LeftLeg", CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offset(2.0F, 12.0F, 0.0F));
+        PartDefinition left_leg = partdefinition.addOrReplaceChild("LeftLeg", CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, 0.0F, 0.0F, 0.01F, 0.01F, 0.01F, new CubeDeformation(0.0F)), PartPose.offset(2.0F, 12.0F, 0.0F));
 
         PartDefinition LeftCalf_r1_r1 = left_leg.addOrReplaceChild("LeftCalf_r1_r1", CubeListBuilder.create().texOffs(72, 34).addBox(0.49F, -9.375F, 0.4F, 4.0F, 6.0F, 4.0F, new CubeDeformation(-0.05F)), PartPose.offsetAndRotation(3.0F, 7.6724F, 6.3425F, 2.2689F, 0.0F, 3.1416F));
 

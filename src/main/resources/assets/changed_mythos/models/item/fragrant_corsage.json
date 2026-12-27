@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "changed_mythos:item/fragrant_corsage"
+  }
+}

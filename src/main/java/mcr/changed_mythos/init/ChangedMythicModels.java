@@ -2,7 +2,11 @@ package mcr.changed_mythos.init;
 
 import mcr.changed_mythos.ChangedMythic;
 import mcr.changed_mythos.client.models.murmol.LatexChenhuang;
-import mcr.changed_mythos.client.models.pup.ModelInksuger;
+import mcr.changed_mythos.client.models.murmol.LatexDarkFury;
+import mcr.changed_mythos.client.models.murmol.LatexFerocious;
+import mcr.changed_mythos.client.models.murmol.LatexKomainu;
+import mcr.changed_mythos.client.models.murmol.LatexLuohong;
+import mcr.changed_mythos.client.models.murmol.LatexMossBeast;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -20,7 +24,11 @@ import net.minecraftforge.fml.common.Mod;
 public class ChangedMythicModels {
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(ModelInksuger.LAYER_LOCATION, ModelInksuger::createBodyLayer);
         event.registerLayerDefinition(LatexChenhuang.LAYER_LOCATION, LatexChenhuang::createBodyLayer);
+        event.registerLayerDefinition(LatexLuohong.LAYER_LOCATION, LatexLuohong::createBodyLayer);
+        event.registerLayerDefinition(LatexMossBeast.LAYER_LOCATION, LatexMossBeast::createBodyLayer);
+        event.registerLayerDefinition(LatexKomainu.LAYER_LOCATION, LatexKomainu::createBodyLayer);
+        event.registerLayerDefinition(LatexFerocious.LAYER_LOCATION, LatexFerocious::createBodyLayer);
+        event.registerLayerDefinition(LatexDarkFury.LAYER_LOCATION, LatexDarkFury::createBodyLayer);
     }
 }

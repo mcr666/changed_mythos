@@ -1,0 +1,21 @@
+package mcr.changed_mythos.init;
+
+import mcr.changed_mythos.ChangedMythic;
+import mcr.changed_mythos.block.YaogaoMirrorMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+/**
+ * 容器菜单注册：照妖镜界面。
+ */
+public class ChangedMythicMenus {
+    public static final DeferredRegister<MenuType<?>> REGISTRY =
+            DeferredRegister.create(ForgeRegistries.MENU_TYPES, ChangedMythic.MODID);
+
+    public static final RegistryObject<MenuType<YaogaoMirrorMenu>> YAOGAO_MIRROR =
+            REGISTRY.register("yaogao_mirror", () -> IForgeMenuType.create(
+                    (id, inv, data) -> new YaogaoMirrorMenu(id, inv, data.readBlockPos())));
+}

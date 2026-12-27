@@ -80,7 +80,16 @@ minecraft {
 }
 
 repositories {
+    // 全局 ~/.gradle/init.gradle 会注入 maven.neoforged.net 兜底源，该域名在当前网络下连接超时，
+    // 会让所有新依赖解析（含 fg.deobf）直接失败；本项目只移除它，不影响其他项目
+    removeIf { it instanceof MavenArtifactRepository && it.url.toString().contains('maven.neoforged.net') }
+
     mavenCentral()
+    // Modrinth Maven：dev 运行时用的 JER（需 fg.deobf 重映射，不能直接丢进 run/mods）
+    maven { url = 'https://api.modrinth.com/maven' }
+    // JEI 官方 Maven（Modrinth Maven 上 jei 同版本号会返回 Fabric 版 jar，缺 mods.toml，不能用）
+    maven { url = 'https://maven.blamejared.com' }
+    // 该镜像当前网络不可达（连接会挂起），放到可直连仓库之后，避免新依赖解析卡住
     maven { url = 'https://lss233.littleservice.cn/repositories/minecraft' }
 
     // 共享 Changed_Creatures 的本地 maven 仓库（含 Changed / Changed Addon jar），
@@ -101,6 +110,12 @@ dependencies {
     // dev 的 runClient 已由下方 fg.deobf 自动带上 deobf 版 Changed 前置。
     implementation fg.deobf("net.ltxprogrammer.changed:Changed-m1.20.1-f47.4.0:v0.16.0")
     implementation fg.deobf("com.foxyas.changed_addon:Changed-Addon-Rework:3.0.0")
+
+    // 测试客户端可选 mod：JER + 其强制前置 JEI（1.20.1 Forge），走 deobf 才能匹配 dev 映射
+    runtimeOnly fg.deobf("maven.modrinth:just-enough-resources-jer:1.4.0.247")
+    runtimeOnly(fg.deobf("mezz.jei:jei-1.20.1-forge:15.2.0.27")) { transitive = false }
+    // 编译期也需要 JEI API：mixin 修补 Changed 的 JEI 分类（补 getBackground，避免查看灌注机配方崩溃）
+    compileOnly(fg.deobf("mezz.jei:jei-1.20.1-forge:15.2.0.27")) { transitive = false }
 
     // Changed 的 mixin 使用 MixinExtras（WrapOperation 等），dev 运行时需显式提供
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.4.1"))

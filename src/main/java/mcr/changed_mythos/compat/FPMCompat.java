@@ -75,9 +75,9 @@ public final class FPMCompat {
 		}
 	}
 
-	/** 玩家当前形态是否为乘黄。 */
+	/** 玩家当前形态是否为本 mod 的任一形态。 */
 	private static boolean isChenghuang(AbstractClientPlayer entity) {
 		TransfurVariantInstance<?> instance = ProcessTransfur.getPlayerTransfurVariant(entity);
-		return instance != null && instance.getParent() == ChangedMythicTransfurVariants.CHEN_HUANG.get();
+		return instance != null && ChangedMythicTransfurVariants.isMythosVariant(instance.getParent());
 	}
 }

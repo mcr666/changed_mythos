@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
-    "changed_mythos:form_cheng_huang"
+    "changed_mythos:form_cheng_huang",
+    "changed_mythos:form_luohong",
+    "changed_mythos:form_moss_beast",
+    "changed_mythos:form_komainu",
+    "changed_mythos:form_ferocious",
+    "changed_mythos:form_dark_fury"
   ]
 }

@@ -2,7 +2,11 @@ package mcr.changed_mythos.init;
 
 import mcr.changed_mythos.ChangedMythic;
 import mcr.changed_mythos.entity.murmol.ChenhuangEntity;
-import mcr.changed_mythos.entity.pup.InksugerEntity;
+import mcr.changed_mythos.entity.murmol.DarkFuryEntity;
+import mcr.changed_mythos.entity.murmol.FerociousEntity;
+import mcr.changed_mythos.entity.murmol.KomainuEntity;
+import mcr.changed_mythos.entity.murmol.LuohongEntity;
+import mcr.changed_mythos.entity.murmol.MossBeastEntity;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -61,16 +65,6 @@ public class ChangedMythicEntities {
 
     // ==== 已移植形态 ====
 
-    /** 墨糖（Ink Suger Pup）：自 Changed_Creatures 移植的测试形态。 */
-    public static final RegistryObject<EntityType<InksugerEntity>> INK_SUGER_PUP =
-            registerSpawning("ink_suger_pup", 0x000000, 0x333333,
-                    EntityType.Builder.<InksugerEntity>of(InksugerEntity::new, MobCategory.MONSTER)
-                            .setShouldReceiveVelocityUpdates(true)
-                            .setTrackingRange(64)
-                            .setUpdateInterval(3)
-                            .sized(0.6f, 0.6f),
-                    InksugerEntity::createLatexAttributes);
-
     /** 乘黄（Chenhuang）：自 MurmolMod 移植，生命+4/击退+0.5/护甲+2。 */
     public static final RegistryObject<EntityType<ChenhuangEntity>> CHEN_HUANG =
             registerSpawning("chen_huang", 0xE8C34A, 0xFFF3B0,
@@ -78,8 +72,58 @@ public class ChangedMythicEntities {
                             .setShouldReceiveVelocityUpdates(true)
                             .setTrackingRange(64)
                             .setUpdateInterval(3)
-                            .sized(0.7f, 1.95f),
+                            .sized(0.7f, 1.1f),
                     ChenhuangEntity::createLatexAttributes);
+
+    /** 落瓣春花（Luohong）：自 MurmolMod 移植，生命 -4 / 移速 +25% / 跳跃 +20% / 体型 0.75。 */
+    public static final RegistryObject<EntityType<LuohongEntity>> LUOHONG =
+            registerSpawning("luohong", 0xF2A7C3, 0xFFE4EE,
+                    EntityType.Builder.<LuohongEntity>of(LuohongEntity::new, MobCategory.MONSTER)
+                            .setShouldReceiveVelocityUpdates(true)
+                            .setTrackingRange(64)
+                            .setUpdateInterval(3)
+                            .sized(0.7f, 1.1f),
+                    LuohongEntity::createLatexAttributes);
+
+    /** 苔叶兽（Moss Beast）：自 MurmolMod 移植，生命 +4 / 击退 +0.5。 */
+    public static final RegistryObject<EntityType<MossBeastEntity>> MOSS_BEAST =
+            registerSpawning("moss_beast", 0x7EA84A, 0xC7E39B,
+                    EntityType.Builder.<MossBeastEntity>of(MossBeastEntity::new, MobCategory.MONSTER)
+                            .setShouldReceiveVelocityUpdates(true)
+                            .setTrackingRange(64)
+                            .setUpdateInterval(3)
+                            .sized(0.7f, 1.1f),
+                    MossBeastEntity::createLatexAttributes);
+
+    /** 狛犬（Komainu）：自 MurmolMod 移植。 */
+    public static final RegistryObject<EntityType<KomainuEntity>> KOMAINU =
+            registerSpawning("komainu", 0xD8D2C6, 0x8C8478,
+                    EntityType.Builder.<KomainuEntity>of(KomainuEntity::new, MobCategory.MONSTER)
+                            .setShouldReceiveVelocityUpdates(true)
+                            .setTrackingRange(64)
+                            .setUpdateInterval(3)
+                            .sized(0.7f, 1.1f),
+                    KomainuEntity::createLatexAttributes);
+
+    /** 狰（Ferocious）：自 MurmolMod 移植，生命 +10 / 击退 +0.5 / 护甲 +5 / 体型 1.5。 */
+    public static final RegistryObject<EntityType<FerociousEntity>> FEROCIOUS =
+            registerSpawning("ferocious", 0xC0392B, 0xF0B27A,
+                    EntityType.Builder.<FerociousEntity>of(FerociousEntity::new, MobCategory.MONSTER)
+                            .setShouldReceiveVelocityUpdates(true)
+                            .setTrackingRange(64)
+                            .setUpdateInterval(3)
+                            .sized(0.7f, 1.1f),
+                    FerociousEntity::createFerociousAttributes);
+
+    /** 黯忿（Dark Fury）：自 MurmolMod 移植，生命 +10 / 护甲 +4 / 体型 1.6 / 攻击 +1.5 / 击退 +0.5。 */
+    public static final RegistryObject<EntityType<DarkFuryEntity>> DARK_FURY =
+            registerSpawning("dark_fury", 0x3B1F52, 0x9B59B6,
+                    EntityType.Builder.<DarkFuryEntity>of(DarkFuryEntity::new, MobCategory.MONSTER)
+                            .setShouldReceiveVelocityUpdates(true)
+                            .setTrackingRange(64)
+                            .setUpdateInterval(3)
+                            .sized(0.7f, 1.1f),
+                    DarkFuryEntity::createDarkFuryAttributes);
 
     /**
      * 注册不自然生成的形态实体（Murmol 形态通过唤灵台/物品变身，无需野外生成）。

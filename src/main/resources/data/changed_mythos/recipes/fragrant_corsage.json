@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    { "tag": "minecraft:leaves" },
+    { "tag": "minecraft:flowers" },
+    { "tag": "minecraft:flowers" },
+    { "tag": "minecraft:flowers" },
+    { "tag": "minecraft:flowers" },
+    { "tag": "minecraft:flowers" },
+    { "tag": "minecraft:flowers" },
+    { "tag": "minecraft:flowers" },
+    { "tag": "minecraft:flowers" }
+  ],
+  "result": {
+    "item": "changed_mythos:fragrant_corsage",
+    "count": 1
+  }
+}

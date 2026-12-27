@@ -5,9 +5,13 @@
   "refmap": "changed_mythos.refmap.json",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "TargetingConditionsMixin"
   ],
   "client": [
-    "MouthItemArmsMixin"
+    "InfuserRecipeCategoryMixin",
+    "LatexItemInHandLayerMixin",
+    "MouthArmsVariantMixin",
+    "PurifierRecipeCategoryMixin"
   ],
   "server": [
   ],

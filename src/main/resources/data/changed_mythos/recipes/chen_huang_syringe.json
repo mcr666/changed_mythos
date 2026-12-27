@@ -1,0 +1,12 @@
+{
+  "type": "changed:infuser",
+  "ingredients": [
+    {
+      "item": "changed:latex_base"
+    },
+    {
+      "item": "changed_mythos:chen_huang_token"
+    }
+  ],
+  "form": "changed_mythos:form_cheng_huang"
+}

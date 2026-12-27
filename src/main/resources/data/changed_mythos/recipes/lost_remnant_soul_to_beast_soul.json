@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "changed_mythos:lost_remnant_soul" },
+    { "item": "changed_mythos:lost_remnant_soul" },
+    { "item": "changed_mythos:lost_remnant_soul" },
+    { "item": "changed_mythos:lost_remnant_soul" }
+  ],
+  "result": { "item": "changed_mythos:beast_soul", "count": 1 }
+}

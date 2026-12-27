@@ -1,0 +1,12 @@
+{
+  "type": "changed:infuser",
+  "ingredients": [
+    {
+      "item": "changed:latex_base"
+    },
+    {
+      "item": "changed_mythos:ferocious_token"
+    }
+  ],
+  "form": "changed_mythos:form_ferocious"
+}

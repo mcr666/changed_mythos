@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "i i",
+    "b b"
+  ],
+  "key": {
+    "i": {
+      "item": "minecraft:iron_ingot"
+    },
+    "b": {
+      "item": "minecraft:iron_boots"
+    }
+  },
+  "result": {
+    "item": "changed_mythos:drake_shoes",
+    "count": 1
+  }
+}

@@ -177,14 +177,24 @@ public class BedrockAnimationPlayer {
         applyChannels(state.current, timeSec, state.previous, state.previousTime, alpha, mapping, base);
     }
 
-    /** 通道写入：复位 + 当前/上一动画混合采样（上一侧可缺省）。 */
+    /** 通道写入：复位 + 当前/上一动画混合采样（上一侧可缺省）。
+     *  复位范围仅限当前/上一动画实际包含的骨骼（对应 Murmol resetPlayerParts 只复位六大核心骨骼），
+     *  避免多槽位（core/tail）分层驱动时后一个槽位把前一个槽位的姿态刷掉。 */
     private void applyChannels(String name, float timeSec, String previous, float previousTime, float alpha,
                                Map<String, List<ModelPart>> mapping, Map<ModelPart, PartPose> base) {
         Animation anim = animations.get(name);
         Animation prevAnim = previous == null ? null : animations.get(previous);
-        // 复位：所有映射骨骼回到绑定位姿（对应 Murmol resetPlayerParts）
-        for (List<ModelPart> parts : mapping.values()) {
-            for (ModelPart part : parts) {
+        if (anim == null && prevAnim == null) {
+            return;
+        }
+        // 复位：当前/上一动画覆盖的骨骼回到绑定位姿（未被覆盖的骨骼保留其它槽位写入的姿态）
+        for (Map.Entry<String, List<ModelPart>> e : mapping.entrySet()) {
+            boolean covered = (anim != null && anim.bones.containsKey(e.getKey()))
+                    || (prevAnim != null && prevAnim.bones.containsKey(e.getKey()));
+            if (!covered) {
+                continue;
+            }
+            for (ModelPart part : e.getValue()) {
                 PartPose bp = base.get(part);
                 if (bp != null) {
                     part.setPos(bp.x, bp.y, bp.z);

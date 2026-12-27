@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "changed_mythos:block/yaogao_mirror",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "changed_mythos:block/yaogao_mirror",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "changed_mythos:block/yaogao_mirror",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "changed_mythos:block/yaogao_mirror",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "changed_mythos:block/yaogao_mirror"
+    },
+    "facing=west": {
+      "model": "changed_mythos:block/yaogao_mirror",
+      "x": 90,
+      "y": 270
+    }
+  }
+}
