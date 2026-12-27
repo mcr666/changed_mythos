@@ -1,0 +1,36 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT License"
+
+[[mods]]
+modId="changed_mythos"
+displayName="Changed: Mythos"
+version="1.0"
+authors="Maocry"
+logoFile="logo.png"
+
+description='''
+Welcome to the world of latex mythical beasts.
+Port the mythic forms of MurmolMod (Luohban Spring Flower, Chenghuang, Tangleaf Beast, Moon Moth, Komainu, Wen Yao, Zheng, Dark Fury, etc.) as Changed transfur variants.
+'''
+
+[[dependencies.changed_mythos]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.changed_mythos]]
+modId="changed"
+mandatory=true
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.changed_mythos]]
+modId="changed_addon"
+mandatory=true
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"

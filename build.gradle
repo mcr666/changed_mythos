@@ -1,0 +1,148 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net' }
+        maven { url = 'https://lss233.littleservice.cn/repositories/minecraft' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath "net.minecraftforge.gradle:ForgeGradle:[6.0,6.2)"
+        classpath 'org.spongepowered:mixingradle:0.7.38'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'org.spongepowered.mixin'
+apply plugin: 'eclipse'
+apply plugin: 'maven-publish'
+
+version = '1.0'
+group = 'mcr.changed_mythos'
+archivesBaseName = 'changed_mythos'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+// FirstPersonModel API 手写 stub（自 MurmolMod 移植的做法）：
+// stub 源码并入主源集编译（src/apistubs/java），打包时从 JAR 排除，仅编译期可见
+sourceSets.main.java.srcDirs += 'src/apistubs/java'
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+
+    copyIdeResources = true
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            // 本机代理（首启下载 Minecraft 资源需要），不需要时可删除
+            property 'https.proxyHost', '127.0.0.1'
+            property 'https.proxyPort', '1080'
+            property 'http.proxyHost', '127.0.0.1'
+            property 'http.proxyPort', '1080'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            mods {
+                changed_mythos {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        server {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            mods {
+                changed_mythos {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        data {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            args '--mod', 'changed_mythos'
+            args '--all'
+            args '--output', file('src/generated/resources/')
+            args '--existing', file('src/main/resources/')
+            mods {
+                changed_mythos {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://lss233.littleservice.cn/repositories/minecraft' }
+
+    // 共享 Changed_Creatures 的本地 maven 仓库（含 Changed / Changed Addon jar），
+    // 避免重复存放 315MB 的 jar 文件
+    maven {
+        name = "Changed_Local_file"
+        url = uri("${rootProject.projectDir}/Changed_Creatures/libs")
+    }
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    // 注意：不要把 H:/Changed-m1.20.1-v0.15.7-all.jar 加进 runtimeOnly ——
+    // 它是 SRG 映射的发行版 jar（供玩家生产环境用），放进 dev 运行时会与
+    // fg.deobf 提供的 deobf 版产生 modid "changed" 重复且映射不匹配导致崩溃。
+    // dev 的 runClient 已由下方 fg.deobf 自动带上 deobf 版 Changed 前置。
+    implementation fg.deobf("net.ltxprogrammer.changed:Changed-m1.20.1-f47.4.0:v0.16.0")
+    implementation fg.deobf("com.foxyas.changed_addon:Changed-Addon-Rework:3.0.0")
+
+    // Changed 的 mixin 使用 MixinExtras（WrapOperation 等），dev 运行时需显式提供
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.4.1"))
+    implementation(jarJar("io.github.llamalad7:mixinextras-forge:0.4.1")) {
+        jarJar.ranged(it, "[0.4.1,)")
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    exclude 'dev/tr7zw/**' // FirstPersonModel stub 不打进 JAR
+}
+
+mixin {
+    add sourceSets.main, 'changed_mythos.refmap.json'
+    config 'changed_mythos.mixins.json'
+}
+
+jar {
+    manifest {
+        attributes([
+                "Specification-Title"     : "changed_mythos",
+                "Specification-Vendor"    : "mcr",
+                "Specification-Version"   : "1",
+                "Implementation-Title"    : project.name,
+                "Implementation-Version"  : project.jar.archiveVersion,
+                "Implementation-Vendor"   : "mcr",
+                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                "MixinConfigs"            : "changed_mythos.mixins.json"
+        ])
+    }
+}
+
+jar.finalizedBy('reobfJar')
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+sourceSets {
+    main {
+        resources {
+            srcDirs = ['src/main/resources', 'src/generated/resources']
+        }
+    }
+}

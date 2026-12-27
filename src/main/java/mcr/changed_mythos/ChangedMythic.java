@@ -1,0 +1,56 @@
+package mcr.changed_mythos;
+
+import mcr.changed_mythos.init.ChangedMythicEntities;
+import mcr.changed_mythos.init.ChangedMythicItems;
+import mcr.changed_mythos.init.ChangedMythicTransfurVariants;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+/**
+ * Changed: Mythos —— 将 MurmolMod 的神话形态移植到 Changed mod。
+ *
+ * 形态清单（待移植，来源 D:\Code\MurmolMod）：
+ *  - 落瓣春花 luohong      （人形 + 尾巴）
+ *  - 乘黄 chenhuang        （人形 + 尾巴 + 属性修饰）
+ *  - 苔叶兽 mossbeast     （人形 + 尾巴）
+ *  - 月蛾 silkmoth        （悬停飞行 + 翅膀骨骼）
+ *  - 狛犬 komainu         （石像状态特殊能力）
+ *  - 文鳐 wenyao          （整体鱼形模型，最后攻坚）
+ *  - 狰 ferocious          （人形 + 尾巴）
+ *  - 黯忿 darkfury        （人形 + 尾巴）
+ *  - 铁锈黄鼠狼 rustweasel（附加形态）
+ */
+@Mod("changed_mythos")
+public class ChangedMythic {
+    public static final Logger LOGGER = LogManager.getLogger(ChangedMythic.class);
+    public static final String MODID = "changed_mythos";
+
+    public ChangedMythic(FMLJavaModLoadingContext context) {
+        IEventBus bus = context.getModEventBus();
+
+        ChangedMythicItems.ITEMS.register(bus);
+        ChangedMythicEntities.REGISTRY.register(bus);
+        ChangedMythicEntities.ITEMS.register(bus);
+        ChangedMythicTransfurVariants.register(bus);
+
+        // FirstPersonModel 联动（客户端，软依赖）：第一人称兽身后向偏移（自 MurmolMod 移植）
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+            mcr.changed_mythos.compat.FPMCompat.register();
+        }
+    }
+
+    /** 用本模组命名空间(MODID)创建 ResourceLocation。 */
+    public static ResourceLocation CMRL(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    }
+
+    /** 创建形态实体的模型层定位（命名空间固定为 MODID，层标识为 "main"）。 */
+    public static ModelLayerLocation ChangedMythicModelResourceLocation(String path) {
+        return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(MODID, path), "main");
+    }
+}

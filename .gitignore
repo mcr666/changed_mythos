@@ -1,0 +1,33 @@
+# ===== 原项目（不纳入本仓库）=====
+Changed_Creatures/
+
+# ===== 构建产物 =====
+build/
+out/
+bin/
+classes/
+
+# ===== Gradle =====
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
+# ===== 运行时目录 =====
+run/
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+*.launch
+
+# ===== 日志与临时文件 =====
+logs/
+docs/
+readme.md
+*.log
+.mixin.out/
+reycle_bin/
