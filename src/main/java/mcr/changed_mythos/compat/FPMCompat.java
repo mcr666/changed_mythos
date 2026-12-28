@@ -4,6 +4,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fml.ModList;
+import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 
@@ -57,27 +58,29 @@ public final class FPMCompat {
 	}
 
 	/**
-	 * 变形为乘黄时把第一人称兽身沿 FPM 后向偏移方向再推 0.35 格（随仰角增加）。
+	 * 变形为本 mod 任一形态时，把第一人称兽身沿 FPM 后向偏移方向再推 0.35 格（随仰角增加），
+	 * 位移量随镜像形态实体的渲染缩放链缩放。
 	 */
 	public static class MythosOffsetHandler implements PlayerOffsetHandler {
 		@Override
 		public Vec3 applyOffset(AbstractClientPlayer entity, float delta, Vec3 original, Vec3 current) {
-			if (!isChenghuang(entity))
+			TransfurVariantInstance<?> instance = ProcessTransfur.getPlayerTransfurVariant(entity);
+			if (instance == null || !ChangedMythicTransfurVariants.isMythosVariant(instance.getParent()))
 				return current;
+			// 体型缩放取镜像形态实体的渲染缩放链（BPI 体型 × 形态 mythosScale × SCALE 属性 × alpha），
+			// 与渲染器 scaleForBPI/alpha 缩放一致；注意玩家本体的 getScale() 恒为 1（变形渲染的是
+			// 镜像实体而非玩家），不能用作体型系数
+			double scale = 1.0D;
+			ChangedEntity form = instance.getChangedEntity();
+			if (form != null) {
+				scale = form.getBasicPlayerInfo().getSize(form) * form.getScale();
+			}
 			float realYaw = Mth.rotLerp(delta, entity.yBodyRotO, entity.yBodyRot);
 			double rad = Math.toRadians(realYaw);
-			// 位移量随体型 scale 变化（与渲染器的 entity.getScale() 一致）
-			double scale = entity.getScale();
 			// 仰角越高，额外后移越多：水平（pitch≈0）时 0.35 格刚好离开视角，仰角越大越向后
 			double lookUp = Math.max(0.0D, -entity.getXRot()) / 90.0D; // 0=水平，1=竖直向上
 			double back = (BACK_OFFSET_BLOCKS + PITCH_BACK_GAIN * lookUp) * scale;
 			return current.add(Math.sin(rad) * back, 0.0D, -Math.cos(rad) * back);
 		}
-	}
-
-	/** 玩家当前形态是否为本 mod 的任一形态。 */
-	private static boolean isChenghuang(AbstractClientPlayer entity) {
-		TransfurVariantInstance<?> instance = ProcessTransfur.getPlayerTransfurVariant(entity);
-		return instance != null && ChangedMythicTransfurVariants.isMythosVariant(instance.getParent());
 	}
 }
