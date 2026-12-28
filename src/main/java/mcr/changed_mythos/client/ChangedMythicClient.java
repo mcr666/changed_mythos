@@ -1,6 +1,7 @@
 package mcr.changed_mythos.client;
 
 import mcr.changed_mythos.ChangedMythic;
+import mcr.changed_mythos.client.renderer.model.armor.MurmolFormArmorModel;
 import mcr.changed_mythos.client.screen.CollaredPlayerInventoryScreen;
 import mcr.changed_mythos.client.screen.CollaredPlayerScreen;
 import mcr.changed_mythos.client.screen.YaogaoMirrorScreen;
@@ -30,6 +31,11 @@ public class ChangedMythicClient {
             MenuScreens.register(ChangedMythicMenus.COLLARED_PLAYER_INVENTORY.get(), CollaredPlayerInventoryScreen::new);
             AccessoryLayer.registerRenderer(ChangedMythicItems.NETHERITE_CLAW_TIPS.get(), ClawTipsAccessoryRenderer::new);
         });
+    }
+
+    @SubscribeEvent
+    public static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        MurmolFormArmorModel.MODEL_SET.registerDefinitions(event::registerLayerDefinition);
     }
 
     @SubscribeEvent

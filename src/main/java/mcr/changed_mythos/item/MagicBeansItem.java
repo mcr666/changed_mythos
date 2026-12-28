@@ -10,7 +10,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * 魔法肉球（自 ssc-extras magic_beans 移植的可食用变身道具）：
- * 吃下后在掌心与脚底长出柔软肉垫（永久，存于玩家 ForgeData），
+ * 吃下后在掌心与脚底切换有无柔软肉垫（永久状态，存于玩家 ForgeData），
  * 效果对齐 ssc PawPads——摔落伤害 -50%、击退抗性 +25%，客户端渲染掌/趾肉垫。
  */
 public final class MagicBeansItem extends Item {
@@ -23,7 +23,11 @@ public final class MagicBeansItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (entity instanceof ServerPlayer player) {
-            PadsHandler.growPads(player);
+            if (PadsHandler.hasPads(player)) {
+                PadsHandler.removePads(player);
+            } else {
+                PadsHandler.growPads(player);
+            }
         }
         return super.finishUsingItem(stack, level, entity);
     }

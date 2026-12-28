@@ -43,13 +43,22 @@ public final class PadsHandler {
         return data.contains(TAG_RENDER) ? data.getBoolean(TAG_RENDER) : data.getBoolean(FLAG);
     }
 
-    /** 吃下魔法肉球：标记生长（清除渲染覆盖）并同步到本人与追踪者客户端。 */
+    /** 吃下魔法肉球（未长肉垫时）：标记生长（清除渲染覆盖）并同步到本人与追踪者客户端。 */
     public static void growPads(ServerPlayer player) {
         player.getPersistentData().putBoolean(FLAG, true);
         player.getPersistentData().remove(TAG_RENDER);
         PadsNetwork.sendPads(player, true);
         player.displayClientMessage(
                 Component.translatable("message.changed_mythos.magic_beans.grown"), true);
+    }
+
+    /** 吃下魔法肉球（已长肉垫时）：移除肉垫标记（连同减伤 / 击退抗性效果）并同步。 */
+    public static void removePads(ServerPlayer player) {
+        player.getPersistentData().putBoolean(FLAG, false);
+        player.getPersistentData().remove(TAG_RENDER);
+        PadsNetwork.sendPads(player, false);
+        player.displayClientMessage(
+                Component.translatable("message.changed_mythos.magic_beans.removed"), true);
     }
 
     /** /mythos paw：开关目标玩家的肉垫渲染（不影响减伤 / 击退抗性效果）。 */

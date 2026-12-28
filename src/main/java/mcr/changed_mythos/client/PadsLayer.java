@@ -30,10 +30,10 @@ public final class PadsLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
     public void render(PoseStack ps, MultiBufferSource buf, int light, AbstractClientPlayer player,
                        float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
                        float netHeadYaw, float headPitch) {
-        if (player.isSpectator() || player.isInvisible() || !PadsClient.hasPads(player)) {
-            return;
+        if (player.isSpectator() || player.isInvisible() || !PadsClient.hasPads(player)
+                || ChangedBeastSize.isOversized(player)) {
+            return; // 巨型人形胶兽（体型 > 1）不渲染肉垫
         }
-        boolean slim = "slim".equals(player.getModelName());
         // 骨骼获取：Changed 形态模型（AdvancedHumanoidModel）的 HumanoidModel 字段是空壳骨骼，
         // 必须走其 getArm/getLeg 拿真实动画骨骼；原生 HumanoidModel（未兽化玩家）字段即真实骨骼
         ModelPart[] limbs;
@@ -47,6 +47,9 @@ public final class PadsLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         } else {
             return;
         }
+        // 粗细臂适配按实际渲染手臂的立方体宽度判定（形态玩家臂宽由形态几何决定，
+        // 与皮肤模型无关——细臂皮肤玩家变身宽臂形态后肉垫同样切换为宽版）
+        boolean slim = isSlimArm(limbs[0]);
         ModelPart root = PadsClient.pads(slim);
         String[] names = {"left_arm", "right_arm", "left_leg", "right_leg"};
         var consumer = buf.getBuffer(RenderType.entityCutoutNoCull(PadsClient.TEXTURE));
@@ -56,5 +59,13 @@ public final class PadsLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
             root.getChild(names[i]).render(ps, consumer, light, OverlayTexture.NO_OVERLAY);
             ps.popPose();
         }
+    }
+
+    /** 按手臂子树立方体的最大 X 向宽度判定粗细臂：≥3.5px 为宽臂（4px/多数形态），其余（含 3px 细臂与退化空壳）按细臂。 */
+    static boolean isSlimArm(ModelPart arm) {
+        final float[] widest = {0.0F};
+        arm.visit(new PoseStack(), (pose, name, random, cube) ->
+                widest[0] = Math.max(widest[0], Math.abs(cube.maxX - cube.minX)));
+        return widest[0] < 3.5F;
     }
 }

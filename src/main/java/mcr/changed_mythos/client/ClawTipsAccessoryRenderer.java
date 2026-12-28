@@ -1,6 +1,7 @@
 package mcr.changed_mythos.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import mcr.changed_mythos.entity.murmol.MurmolFormEntity;
 import mcr.changed_mythos.item.RestraintAccessoryItem;
 import net.ltxprogrammer.changed.client.renderer.model.AdvancedHumanoidModel;
 import net.minecraft.client.model.EntityModel;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.entity.LivingEntity;
 import net.ltxprogrammer.changed.client.renderer.accessory.AccessoryRenderer;
 import net.ltxprogrammer.changed.data.AccessorySlotContext;
+import net.ltxprogrammer.changed.entity.ChangedEntity;
 
 /**
  * 爪尖饰品渲染器（Changed 原生 AccessoryRenderer 体系）：
@@ -34,8 +36,10 @@ public final class ClawTipsAccessoryRenderer implements AccessoryRenderer {
             return;
         }
         LivingEntity wearer = slotContext.wearer();
-        boolean slim = wearer instanceof AbstractClientPlayer player
-                && "slim".equals(player.getModelName());
+        // 巨型人形胶兽（体型 > 1，如鳄鱼、双头御风）不渲染爪尖
+        if (ChangedBeastSize.isOversized(wearer)) {
+            return;
+        }
         // 骨骼获取：Changed 形态模型（AdvancedHumanoidModel）的 HumanoidModel 字段是空壳骨骼，
         // 必须走其 getArm/getLeg 拿真实动画骨骼；原生 HumanoidModel 字段即真实骨骼
         ModelPart[] roots;
@@ -47,14 +51,20 @@ public final class ClawTipsAccessoryRenderer implements AccessoryRenderer {
             HumanoidModel<?> humanoid = (HumanoidModel<?>) parent.getModel();
             roots = new ModelPart[] {humanoid.leftArm, humanoid.rightArm, humanoid.leftLeg, humanoid.rightLeg};
         }
-        // ssc ClawDeformation.render：双臂 + 双腿（四爪行），脚部被盔甲靴覆盖时跳过
+        // 粗细臂适配按实际渲染手臂的立方体宽度判定（形态玩家臂宽由形态几何决定，
+        // 与皮肤模型无关——细臂皮肤玩家变身宽臂形态后爪尖同样切换为宽版）
+        boolean slim = PadsLayer.isSlimArm(roots[0]);
+        // ssc ClawDeformation.render：双臂 + 双腿（四爪行），脚部被盔甲靴覆盖时跳过；
+        // 本 mod Murmol 形态下后爪向外偏移 0.5、向前移 1；Changed 人形胶兽后爪下移 2、向前移 1（模型像素）
+        boolean mythosForm = wearer instanceof MurmolFormEntity;
+        boolean changedHumanoid = wearer instanceof ChangedEntity && !mythosForm;
         boolean boots = !wearer.getItemBySlot(EquipmentSlot.FEET).isEmpty()
                 && wearer.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof ArmorItem;
         for (int i = 0; i < roots.length; i++) {
             if (i >= 2 && boots) {
                 continue;
             }
-            ClawTipsModel.renderLimb(roots[i], i, slim, ps, buf, light);
+            ClawTipsModel.renderLimb(roots[i], i, slim, mythosForm, changedHumanoid, ps, buf, light);
         }
     }
 

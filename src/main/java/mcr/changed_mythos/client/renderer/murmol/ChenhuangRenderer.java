@@ -7,20 +7,20 @@ import mcr.changed_mythos.entity.murmol.ChenhuangEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.ltxprogrammer.changed.client.renderer.AdvancedHumanoidRenderer;
 import net.ltxprogrammer.changed.client.renderer.layers.LatexParticlesLayer;
-import net.ltxprogrammer.changed.client.renderer.model.armor.ArmorNoneModel;
+import mcr.changed_mythos.client.renderer.model.armor.MurmolFormArmorModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * 乘黄渲染器 —— 自 MurmolMod 移植。
- * Murmol 无护甲配置，沿用 ArmorNoneModel；眼睛细节由贴图直接呈现。
+ * 头盔使用 MurmolFormArmorModel 渲染，其余槽位无护甲；眼睛细节由贴图直接呈现。
  * body 包裹骨骼变换在 setupRotations 之后施加（世界坐标系），复刻 Murmol 注入点。
  */
 public class ChenhuangRenderer extends AdvancedHumanoidRenderer<ChenhuangEntity, LatexChenhuang> {
     public ChenhuangRenderer(EntityRendererProvider.Context context) {
         super(context, new LatexChenhuang(context.bakeLayer(LatexChenhuang.LAYER_LOCATION)),
-                ArmorNoneModel.MODEL_SET,
+                MurmolFormArmorModel.MODEL_SET,
                 0.5F);
         this.addLayer(new LatexParticlesLayer<>(this, this.model));
     }

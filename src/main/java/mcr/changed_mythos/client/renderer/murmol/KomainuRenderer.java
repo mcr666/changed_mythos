@@ -9,7 +9,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.ltxprogrammer.changed.client.renderer.AdvancedHumanoidRenderer;
 import net.ltxprogrammer.changed.client.renderer.layers.LatexItemInHandLayer;
 import net.ltxprogrammer.changed.client.renderer.layers.LatexParticlesLayer;
-import net.ltxprogrammer.changed.client.renderer.model.armor.ArmorNoneModel;
+import mcr.changed_mythos.client.renderer.model.armor.MurmolFormArmorModel;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -19,7 +19,7 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * KomainuEntity 渲染器 —— 自 MurmolMod 移植。
- * Murmol 无护甲配置，沿用 ArmorNoneModel；body 包裹骨骼变换在 setupRotations 之后施加。
+ * 头盔使用 MurmolFormArmorModel 渲染，其余槽位无护甲；body 包裹骨骼变换在 setupRotations 之后施加。
  * 石像状态（狛犬能力）：贴图切换为石头 / 苔石（磐座），冻结身体朝向，隐藏手持/嘴叼物品。
  */
 public class KomainuRenderer extends AdvancedHumanoidRenderer<KomainuEntity, LatexKomainu> {
@@ -31,7 +31,7 @@ public class KomainuRenderer extends AdvancedHumanoidRenderer<KomainuEntity, Lat
 
     public KomainuRenderer(EntityRendererProvider.Context context) {
         super(context, new LatexKomainu(context.bakeLayer(LatexKomainu.LAYER_LOCATION)),
-                ArmorNoneModel.MODEL_SET,
+                MurmolFormArmorModel.MODEL_SET,
                 0.5F);
         this.formModel = this.model;
         this.addLayer(new LatexParticlesLayer<>(this, this.model));
