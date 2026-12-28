@@ -36,8 +36,8 @@ public final class ClawTipsAccessoryRenderer implements AccessoryRenderer {
             return;
         }
         LivingEntity wearer = slotContext.wearer();
-        // 巨型人形胶兽（体型 > 1，如鳄鱼、双头御风）不渲染爪尖
-        if (ChangedBeastSize.isOversized(wearer)) {
+        // 仅白名单形态（未兽化玩家 / 本 mod 形态 / 指定 Changed 系形态）渲染爪尖
+        if (!FormRenderWhitelist.allowed(wearer)) {
             return;
         }
         // 骨骼获取：Changed 形态模型（AdvancedHumanoidModel）的 HumanoidModel 字段是空壳骨骼，

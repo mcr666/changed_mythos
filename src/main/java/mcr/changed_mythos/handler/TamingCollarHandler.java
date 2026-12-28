@@ -22,6 +22,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -155,12 +156,14 @@ public final class TamingCollarHandler {
         return InteractionResult.CONSUME;
     }
 
-    @SubscribeEvent
+    // HIGHEST + receiveCanceled：其他模组（如社交类 GUI）可能在更高优先级拦截玩家右键
+    // 并取消事件，导致低优先级收不到；这里必须接收已取消事件并在其后重新打开项圈界面覆盖
+    @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
         handleEntityInteract(event, event.getEntity(), event.getTarget(), event.getItemStack());
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
         handleEntityInteract(event, event.getEntity(), event.getTarget(), event.getItemStack());
     }
@@ -183,8 +186,9 @@ public final class TamingCollarHandler {
             return;
         }
         // 空手右键：打开径向控制界面（对齐 Exp2 分离后胶兽的 TamedLatexScreen），
-        // 跟随 / 工作模式 / 取下项圈均在界面内操作
-        if (serverActor.containerMenu == serverActor.inventoryMenu) {
+        // 跟随 / 工作模式 / 取下项圈均在界面内操作；
+        // 若其他模组已抢先打开了自己的界面，这里再次 openScreen 覆盖为项圈界面
+        if (!(serverActor.containerMenu instanceof mcr.changed_mythos.menu.CollaredPlayerMenu)) {
             mcr.changed_mythos.menu.CollaredPlayerMenu.open(serverActor, serverTarget);
         }
         event.setCanceled(true);

@@ -13,6 +13,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -56,12 +59,13 @@ import java.util.UUID;
  *       也可装入胶兽生物（生物保留原 5 秒转运释放逻辑）；</li>
  *   <li>物品被玩家持有（物品栏）：被收容玩家保持旁观者模式，视角绑定在持有者位置
  *       （服务端每 tick 传送到持有者眼部对应位置）；</li>
- *   <li>物品为掉落物 / 展示框：被收容玩家恢复原游戏模式（不再旁观），隐身、无碰撞、无敌，
- *       位置固定锚定在物品位置斜对角 1024 格远处；</li>
+ *   <li>物品为掉落物 / 展示框：被收容玩家保持旁观者模式，位置锚定在物品所在位置
+ *       （隐身、无碰撞、无敌，随物品移动）；</li>
  *   <li>摆放为方块：不再切换旁观者模式，NBT 转移到方块实体，锁定在容器中心，
  *       视角高度强制为容器高度的 2/3（{@code mixin/PlayerEyeHeightMixin}）；</li>
  *   <li>释放：其他玩家空手右键容器、容器被破坏 / 爆炸 / 坠落摔碎 / 失效、物品丢失，
  *       或 {@code /restraint uncontain} 指令，恢复玩家原游戏模式；
+ *       手持装有内容的抑制容器潜行右键（空气 / 方块面 / 实体）可直接放出内容；
  *       容器内关着玩家时禁用注射器抽取；</li>
  *   <li>玩家下线重登时按索引恢复收容 / 待恢复游戏模式。</li>
  * </ul>
@@ -83,8 +87,15 @@ public final class ContainmentHandler {
     public static final String TAG_VARIANT = "form";
     /** 被收容玩家的视角高度：固定为 0.5 格 */
     public static final float CONTAINED_EYE_HEIGHT = 0.5F;
-    /** 掉落物 / 展示框形式的远程锚定偏移（斜对角方向） */
-    private static final double PIN_OFFSET = 1024.0D;
+    /**
+     * 玩家同步数据标记：处于方块收容状态（含坠落方块携带）。
+     * 通过 {@code mixin/PlayerContainedHitboxMixin} 在构造时 define，
+     * 自动同步到所有跟踪该实体的客户端，攻击方客户端据此缩小命中箱。
+     */
+    public static final EntityDataAccessor<Boolean> DATA_CONTAINED =
+            SynchedEntityData.defineId(Player.class, EntityDataSerializers.BOOLEAN);
+    /** 方块收容时的碰撞箱边长（极小值，攻击射线无法选中被收容玩家） */
+    public static final float CONTAINED_HITBOX_SIZE = 0.01F;
     /** 记录每个被收容玩家上一次的物品携带状态（true=持有中，false=掉落/展示），仅用于状态切换提示，不持久化 */
     private static final java.util.Map<UUID, Boolean> LAST_HELD = new java.util.HashMap<>();
 
@@ -139,6 +150,50 @@ public final class ContainmentHandler {
         }
     }
 
+    /** 物品是否装有内容（玩家或胶兽生物）。 */
+    public static boolean isFilledContainer(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag != null && (tag.hasUUID(TAG_CONTAINED_PLAYER) || tag.hasUUID(TAG_CAPTURE_ID));
+    }
+
+    /**
+     * 潜行右键（空气 / 方块面 / 实体）放出装有内容的抑制容器：
+     * 玩家恢复原游戏模式并在附近现身，胶兽生物在持有者身边重新生成。
+     * 客户端同样取消事件，防止容器方块被误放置；成功后播放开瓶音效。
+     */
+    private static void trySneakRelease(PlayerInteractEvent event, Player actor, ItemStack stack) {
+        if (!actor.isShiftKeyDown() || !isFilledContainer(stack)) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        if (actor instanceof ServerPlayer serverActor && tryReleaseWithItem(serverActor, stack)) {
+            serverActor.serverLevel().playSound(null, serverActor.blockPosition(),
+                    SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 1.0F, 0.8F);
+        }
+    }
+
+    /** 放出手持的装有内容的抑制容器（物品 tag 与转运记录匹配），返回是否执行了释放。 */
+    private static boolean tryReleaseWithItem(ServerPlayer actor, ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        MinecraftServer server = actor.getServer();
+        if (tag == null || server == null) {
+            return false;
+        }
+        UUID key = tag.hasUUID(TAG_CONTAINED_PLAYER) ? tag.getUUID(TAG_CONTAINED_PLAYER)
+                : tag.hasUUID(TAG_CAPTURE_ID) ? tag.getUUID(TAG_CAPTURE_ID) : null;
+        if (key == null) {
+            return false;
+        }
+        ContainmentTransit transit = ContainmentTransit.get(server);
+        ContainmentTransit.Entry entry = transit.get(key);
+        if (entry == null) {
+            return false;
+        }
+        releaseTransit(server, transit, key, new HeldCapture(actor, stack), entry);
+        return true;
+    }
+
     /** 将玩家锁定在容器中心（不改变游戏模式；隐身、无碰撞、无敌、清速度；视角高度由 PlayerEyeHeightMixin 强制为容器 2/3）。 */
     private static void lockInside(ServerPlayer player, ServerLevel level, BlockPos pos) {
         if (player.isUsingItem()) {
@@ -158,10 +213,15 @@ public final class ContainmentHandler {
         player.noPhysics = true;
         player.setInvisible(true);
         player.setInvulnerable(true);
+        // 同步收容标记：碰撞箱缩至极小（mixin/PlayerContainedHitboxMixin），攻击射线只能选中容器方块
+        player.getEntityData().set(DATA_CONTAINED, true);
+        player.refreshDimensions();
     }
 
     /** 解除玩家的收容锁定状态，可选传送到指定出口。 */
     private static void unlock(ServerPlayer player, @Nullable ServerLevel exitLevel, @Nullable Vec3 exitPos) {
+        player.getEntityData().set(DATA_CONTAINED, false);
+        player.refreshDimensions();
         player.setNoGravity(false);
         player.noPhysics = false;
         player.setInvisible(false);
@@ -217,12 +277,15 @@ public final class ContainmentHandler {
                 UUID playerId = tag.getUUID(TAG_CONTAINED_PLAYER);
                 ContainmentTransit.get(server).remove(playerId);
                 ContainmentIndex.get(server).bind(playerId, level.dimension(), pos, gameMode);
+                LAST_HELD.remove(playerId);
                 ServerPlayer player = server.getPlayerList().getPlayer(playerId);
                 if (player != null) {
                     // 方块收容不再使用旁观者模式：先恢复原游戏模式再锁定
                     restoreGameMode(player, gameMode);
                     lockInside(player, level, pos);
                     ContainmentNetwork.sendContained(player, true);
+                    player.displayClientMessage(Component.translatable(
+                            "message.changed_mythos.containment.placed"), true);
                 }
             } else {
                 ContainmentTransit.get(server).remove(captureId);
@@ -264,6 +327,8 @@ public final class ContainmentHandler {
                 unlock(player, level, findExitPos(level, pos));
                 restoreGameMode(player, gameMode);
                 ContainmentNetwork.sendContained(player, false);
+                player.displayClientMessage(Component.translatable(
+                        "message.changed_mythos.containment.released"), true);
             } else {
                 ContainmentIndex.get(server).setPendingGameMode(playerId, gameMode < 0 ? GameType.SURVIVAL.getId() : gameMode);
             }
@@ -289,6 +354,8 @@ public final class ContainmentHandler {
                 unlock(player, level, findExitPos(level, pos));
                 restoreGameMode(player, gameMode);
                 ContainmentNetwork.sendContained(player, false);
+                player.displayClientMessage(Component.translatable(
+                        "message.changed_mythos.containment.released"), true);
             } else {
                 ContainmentIndex.get(server).setPendingGameMode(playerId, gameMode < 0 ? GameType.SURVIVAL.getId() : gameMode);
             }
@@ -410,7 +477,7 @@ public final class ContainmentHandler {
         actor.inventoryMenu.broadcastChanges();
     }
 
-    /** 手持抑制容器物品右键已兽化玩家 / 胶兽生物：装入物品（玩家转运无时限，生物 5 秒未摆放自动释放）。 */
+    /** 手持抑制容器物品右键已兽化玩家 / 胶兽生物：装入物品（玩家与生物均为 5 秒未摆放自动释放）。 */
     private static void tryCaptureWithItem(PlayerInteractEvent event, Player actor, Entity targetEntity, ItemStack stack) {
         if (!(actor instanceof ServerPlayer serverActor)) {
             return;
@@ -426,7 +493,13 @@ public final class ContainmentHandler {
         }
         CompoundTag existing = stack.getTag();
         if (existing != null && (existing.hasUUID(TAG_CONTAINED_PLAYER) || existing.hasUUID(TAG_CAPTURE_ID))) {
-            serverActor.displayClientMessage(Component.translatable("message.changed_mythos.containment.item_occupied"), true);
+            // 潜行右键实体：放出容器内容；否则静默拒绝（无提示）
+            if (serverActor.isShiftKeyDown()) {
+                trySneakRelease(event, serverActor, stack);
+                if (event.isCanceled()) {
+                    return;
+                }
+            }
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.CONSUME);
             return;
@@ -437,7 +510,6 @@ public final class ContainmentHandler {
         }
         if (targetEntity instanceof ServerPlayer target) {
             if (!ProcessTransfur.isPlayerTransfurred(target)) {
-                serverActor.displayClientMessage(Component.translatable("message.changed_mythos.containment.not_transfurred"), true);
                 event.setCanceled(true);
                 event.setCancellationResult(InteractionResult.CONSUME);
                 return;
@@ -470,9 +542,14 @@ public final class ContainmentHandler {
             if (target.isSleeping()) {
                 target.stopSleeping();
             }
-            // 玩家转运无自动释放时限（物品丢失才释放；生物仍保留 5 秒时限）
-            ContainmentTransit.get(server).start(target.getUUID(), originalMode.getId(), Long.MAX_VALUE);
+            // 玩家与生物一致：5 秒内未摆放为方块则自动释放
+            ContainmentTransit.get(server).start(target.getUUID(), originalMode.getId(),
+                    server.overworld().getGameTime() + ContainmentTransit.CAPTURE_TICKS);
             ContainmentNetwork.sendContained(target, true);
+            // 唯一保留的装入提示；预置持有状态避免首 tick notifyState 重复提示「被拾取」
+            target.displayClientMessage(Component.translatable(
+                    "message.changed_mythos.containment.captured"), true);
+            LAST_HELD.put(target.getUUID(), true);
             serverActor.level().playSound(null, target.blockPosition(), SoundEvents.BOTTLE_FILL,
                     SoundSource.PLAYERS, 1.0F, 0.8F);
             event.setCanceled(true);
@@ -549,13 +626,22 @@ public final class ContainmentHandler {
                 continue;
             }
             HeldCapture held = findCaptureItem(server, key);
+            WorldCapture world = held == null ? findCaptureItemInWorld(server, key) : null;
+            if (now >= entry.expireGameTime()) {
+                // 玩家与生物一致的 5 秒转运时限：到期自动释放（掉落物 / 展示框形式先传回物品所在位置）
+                if (world != null) {
+                    captured.teleportTo(world.level(), world.pos().x, world.pos().y, world.pos().z,
+                            captured.getYRot(), captured.getXRot());
+                }
+                releaseTransit(server, transit, key, held, entry);
+                continue;
+            }
             if (held != null) {
                 enforceHeld(captured, held);
                 continue;
             }
-            WorldCapture world = findCaptureItemInWorld(server, key);
             if (world != null) {
-                enforcePinned(captured, world, entry);
+                enforcePinned(captured, world);
             } else {
                 // 已被摆放成方块（摆放逻辑会移除记录）；否则为物品丢失 → 自动释放
                 releaseTransit(server, transit, key, null, entry);
@@ -588,22 +674,22 @@ public final class ContainmentHandler {
         notifyState(captured, true);
     }
 
-    /** 掉落物 / 展示框：恢复原游戏模式（不旁观），固定锚定在物品位置斜对角远处。 */
-    private static void enforcePinned(ServerPlayer captured, WorldCapture world, ContainmentTransit.Entry entry) {
+    /**
+     * 掉落物 / 展示框：保持旁观者模式（与手持状态一致），位置锚定在物品所在位置。
+     */
+    private static void enforcePinned(ServerPlayer captured, WorldCapture world) {
         if (captured.isUsingItem()) {
             captured.stopUsingItem();
         }
         if (captured.containerMenu != captured.inventoryMenu) {
             captured.closeContainer();
         }
-        if (captured.gameMode.getGameModeForPlayer() == GameType.SPECTATOR) {
-            restoreGameMode(captured, entry.originalGameMode());
+        if (captured.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
+            captured.setGameMode(GameType.SPECTATOR);
         }
         captured.setNoGravity(true);
         captured.noPhysics = true;
-        captured.setInvisible(true);
-        captured.setInvulnerable(true);
-        Vec3 target = pinPos(world.pos());
+        Vec3 target = world.pos();
         if (captured.level() != world.level() || captured.position().distanceToSqr(target) > 1.0E-4D) {
             captured.teleportTo(world.level(), target.x, target.y, target.z, captured.getYRot(), captured.getXRot());
         }
@@ -612,19 +698,14 @@ public final class ContainmentHandler {
         notifyState(captured, false);
     }
 
-    /** 远程锚定位置：物品位置斜对角偏移 PIN_OFFSET 格。 */
-    private static Vec3 pinPos(Vec3 itemPos) {
-        return new Vec3(itemPos.x + PIN_OFFSET, itemPos.y, itemPos.z + PIN_OFFSET);
-    }
-
     /** 状态切换时同步客户端输入锁并发送提示（含重登后的重新同步）。 */
     private static void notifyState(ServerPlayer captured, boolean held) {
         Boolean last = LAST_HELD.put(captured.getUUID(), held);
         if (last == null || last != held) {
             ContainmentNetwork.sendContained(captured, true);
             captured.displayClientMessage(Component.translatable(held
-                    ? "message.changed_mythos.containment.bound_to_holder"
-                    : "message.changed_mythos.containment.pinned_far"), true);
+                    ? "message.changed_mythos.containment.picked_up"
+                    : "message.changed_mythos.containment.dropped"), true);
         }
     }
 
@@ -692,6 +773,8 @@ public final class ContainmentHandler {
             unlock(captured, null, null);
             captured.setGameMode(GameType.byId(entry.originalGameMode()));
             ContainmentNetwork.sendContained(captured, false);
+            captured.displayClientMessage(Component.translatable(
+                    "message.changed_mythos.containment.released"), true);
         } else {
             ContainmentIndex.get(server).setPendingGameMode(key, entry.originalGameMode());
         }
@@ -776,6 +859,8 @@ public final class ContainmentHandler {
             unlock(player, null, null);
             restoreGameMode(player, gameMode);
             ContainmentNetwork.sendContained(player, false);
+            player.displayClientMessage(Component.translatable(
+                    "message.changed_mythos.containment.released"), true);
             return;
         }
         lockInside(player, containerLevel, binding.pos());
@@ -800,22 +885,26 @@ public final class ContainmentHandler {
 
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!isAnyContained(event.getEntity())) {
+        Player actor = event.getEntity();
+        if (isAnyContained(actor)) {
+            event.setUseBlock(Event.Result.DENY);
+            event.setUseItem(Event.Result.DENY);
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
             return;
         }
-        event.setUseBlock(Event.Result.DENY);
-        event.setUseItem(Event.Result.DENY);
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.FAIL);
+        trySneakRelease(event, actor, event.getItemStack());
     }
 
     @SubscribeEvent
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (!isAnyContained(event.getEntity())) {
+        Player actor = event.getEntity();
+        if (isAnyContained(actor)) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
             return;
         }
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.FAIL);
+        trySneakRelease(event, actor, event.getItemStack());
     }
 
     @SubscribeEvent
@@ -890,8 +979,6 @@ public final class ContainmentHandler {
                         player.getX(), player.getY(), player.getZ(), stack);
                 drop.setPickUpDelay(40);
                 player.serverLevel().addFreshEntity(drop);
-                player.displayClientMessage(
-                        Component.translatable("message.changed_mythos.containment.no_self_pickup"), true);
             }
         }
     }

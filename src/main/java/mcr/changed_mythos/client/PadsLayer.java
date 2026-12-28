@@ -31,8 +31,8 @@ public final class PadsLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
                        float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
                        float netHeadYaw, float headPitch) {
         if (player.isSpectator() || player.isInvisible() || !PadsClient.hasPads(player)
-                || ChangedBeastSize.isOversized(player)) {
-            return; // 巨型人形胶兽（体型 > 1）不渲染肉垫
+                || !FormRenderWhitelist.allowed(player)) {
+            return; // 仅白名单形态（未兽化玩家 / 本 mod 形态 / 指定 Changed 系形态）渲染肉垫
         }
         // 骨骼获取：Changed 形态模型（AdvancedHumanoidModel）的 HumanoidModel 字段是空壳骨骼，
         // 必须走其 getArm/getLeg 拿真实动画骨骼；原生 HumanoidModel（未兽化玩家）字段即真实骨骼

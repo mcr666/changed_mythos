@@ -13,6 +13,7 @@
     "LivingEntityJumpAccessor",
     "MountPassengerOffsetMixin",
     "PlayerEyeHeightMixin",
+    "PlayerContainedHitboxMixin",
     "PlayerTravelMixin",
     "TargetingConditionsMixin"
   ],

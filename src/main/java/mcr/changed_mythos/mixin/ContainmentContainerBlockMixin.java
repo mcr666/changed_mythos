@@ -7,7 +7,6 @@ import net.foxyas.changedaddon.block.entity.ContainmentContainerBlockEntity;
 import net.ltxprogrammer.changed.item.LatexFlask;
 import net.ltxprogrammer.changed.item.Syringe;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -60,7 +59,7 @@ public abstract class ContainmentContainerBlockMixin {
         ItemStack stack = player.getItemInHand(hand);
         boolean syringeLike = stack.getItem() instanceof Syringe || stack.getItem() instanceof LatexFlask;
         if (syringeLike) {
-            player.displayClientMessage(Component.translatable("message.changed_mythos.containment.extract_blocked"), true);
+            // 容器内关着玩家时禁用注射器抽取（静默拒绝）
             cir.setReturnValue(InteractionResult.FAIL);
             return;
         }

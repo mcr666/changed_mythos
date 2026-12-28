@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import mcr.changed_mythos.entity.murmol.MurmolFormEntity;
 import net.foxyas.changedaddon.ability.WingFlapAbility;
+import net.foxyas.changedaddon.entity.api.IAlphaAbleEntity;
 import net.foxyas.changedaddon.init.ChangedAddonAbilities;
 import net.ltxprogrammer.changed.ability.AbstractAbilityInstance;
 import net.ltxprogrammer.changed.client.renderer.animate.HumanoidAnimator;
@@ -324,15 +325,22 @@ public abstract class MurmolFormModel<T extends ChangedEntity> extends AdvancedH
         float bodyZ = pos == null ? 0.0F : pos.z();
         // 缩放由渲染器的 scaleForBPI 钩子在 setupRotations 之前施加（先缩放后旋转，对齐 Murmol 顺序），
         // 此处的 body 偏移处于已缩放坐标系，会随体型自动缩放，无需再做共轭。
-        poseStack.translate(-bodyX * BODY_PIXEL_SCALE,
-                bodyY * BODY_PIXEL_SCALE + 0.75F,
-                bodyZ * BODY_PIXEL_SCALE);
+        // alpha 血清：ChangedAddon 在原版 LivingEntityRenderer.scale() 位置（body 变换内侧）施加
+        // alphaScaleForRender 统一缩放，body 补偿量不随之缩放会导致模型垂直错位（悬空/下陷），
+        // 因此把 body 位移与髋部枢轴平移同步乘以该系数（旋转角度不变，非 alpha 恒为 1）。
+        float alphaScale = 1.0F;
+        if (entity instanceof IAlphaAbleEntity alpha && alpha.isAlpha()) {
+            alphaScale = alpha.alphaScaleForRender();
+        }
+        poseStack.translate(-bodyX * BODY_PIXEL_SCALE * alphaScale,
+                bodyY * BODY_PIXEL_SCALE * alphaScale + 0.75F * alphaScale,
+                bodyZ * BODY_PIXEL_SCALE * alphaScale);
         if (rot != null) {
             poseStack.mulPose(Axis.ZP.rotationDegrees(rot.z()));
             poseStack.mulPose(Axis.YP.rotationDegrees(-rot.y()));
             poseStack.mulPose(Axis.XP.rotationDegrees(-rot.x()));
         }
-        poseStack.translate(0.0F, -0.75F, 0.0F);
+        poseStack.translate(0.0F, -0.75F * alphaScale, 0.0F);
     }
 
     @Override

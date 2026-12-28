@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import mcr.changed_mythos.ChangedMythic;
 import mcr.changed_mythos.entity.murmol.ChenhuangEntity;
+import net.foxyas.changedaddon.entity.api.IAlphaAbleEntity;
 import net.ltxprogrammer.changed.client.renderer.animate.HumanoidAnimator;
 import net.ltxprogrammer.changed.client.renderer.model.AdvancedHumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -188,13 +189,21 @@ public class LatexChenhuang extends AdvancedHumanoidModel<ChenhuangEntity> {
         float bodyX = pos.x();
         float bodyY = pos.y() + BODY_BASE_Y + (entity.isCrouching() ? CROUCH_RENDER_Y_DELTA : 0.0F);
         float bodyZ = pos.z() + BODY_BASE_Z;
-        poseStack.translate(-bodyX * BODY_PIXEL_SCALE, bodyY * BODY_PIXEL_SCALE + 0.75F, bodyZ * BODY_PIXEL_SCALE);
+        // alpha 血清：ChangedAddon 的 alpha 渲染缩放施加在 body 变换内侧，补偿量不随之缩放会导致
+        // 模型垂直错位（悬空/下陷），因此把 body 位移与髋部枢轴平移同步乘以该系数（非 alpha 恒为 1）。
+        float alphaScale = 1.0F;
+        if (entity instanceof IAlphaAbleEntity alpha && alpha.isAlpha()) {
+            alphaScale = alpha.alphaScaleForRender();
+        }
+        poseStack.translate(-bodyX * BODY_PIXEL_SCALE * alphaScale,
+                bodyY * BODY_PIXEL_SCALE * alphaScale + 0.75F * alphaScale,
+                bodyZ * BODY_PIXEL_SCALE * alphaScale);
         if (rot != null) {
             poseStack.mulPose(Axis.ZP.rotationDegrees(rot.z()));
             poseStack.mulPose(Axis.YP.rotationDegrees(-rot.y()));
             poseStack.mulPose(Axis.XP.rotationDegrees(-rot.x()));
         }
-        poseStack.translate(0.0F, -0.75F, 0.0F);
+        poseStack.translate(0.0F, -0.75F * alphaScale, 0.0F);
     }
 
     @SuppressWarnings("unused")
