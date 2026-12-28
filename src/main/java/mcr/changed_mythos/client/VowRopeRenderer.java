@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
@@ -59,14 +60,14 @@ public final class VowRopeRenderer {
         float partialTick = event.getPartialTick();
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         boolean rendered = false;
-        for (Player player : level.players()) {
-            VowNetwork.BindingEntry binding = bindings.get(player.getUUID());
+        for (Entity entity : level.entitiesForRendering()) {
+            VowNetwork.BindingEntry binding = bindings.get(entity.getUUID());
             if (binding == null || !binding.dimension().equals(level.dimension())) {
                 continue;
             }
-            // 栏杆方块中心 → 玩家胸口（插值位置）
+            // 锚点方块中心 → 被拴实体胸口（插值位置），玩家与生物通用
             Vec3 start = Vec3.atCenterOf(binding.pos());
-            Vec3 end = player.getPosition(partialTick).add(0.0D, player.getBbHeight() * 0.75D, 0.0D);
+            Vec3 end = entity.getPosition(partialTick).add(0.0D, entity.getBbHeight() * 0.75D, 0.0D);
             if (start.distanceToSqr(camera.getPosition()) > RENDER_DISTANCE * RENDER_DISTANCE) {
                 continue;
             }

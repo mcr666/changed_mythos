@@ -22,7 +22,7 @@ import java.util.Objects;
 
 /**
  * 乘黄（Chenhuang）—— 自 MurmolMod 移植的神话形态。
- * Murmol 属性修饰：生命 +4、击退 +0.5、护甲 +2（此处换算为基础值）。
+ * Murmol 属性修饰：生命 +4、击退 1.0、护甲 +2（此处换算为基础值）。
  * 祭品（唤灵台，留作后续）：金苹果、芒果、糖、蜂蜜瓶。
  */
 public class ChenhuangEntity extends MurmolFormEntity {
@@ -30,7 +30,7 @@ public class ChenhuangEntity extends MurmolFormEntity {
     protected void setAttributes(AttributeMap attributes) {
         super.setAttributes(attributes);
         Objects.requireNonNull(attributes.getInstance(Attributes.MAX_HEALTH)).setBaseValue(30.0);
-        Objects.requireNonNull(attributes.getInstance(Attributes.ATTACK_KNOCKBACK)).setBaseValue(0.5);
+        Objects.requireNonNull(attributes.getInstance(Attributes.ATTACK_KNOCKBACK)).setBaseValue(1.0);
         Objects.requireNonNull(attributes.getInstance(Attributes.ARMOR)).setBaseValue(3.0);
     }
 

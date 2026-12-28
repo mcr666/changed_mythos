@@ -153,8 +153,13 @@ public class LatexChenhuang extends AdvancedHumanoidModel<ChenhuangEntity> {
     /** 乘黄在 Murmol 未设置 bodyYOffset（默认 0），基准 Z 校准 +1。 */
     private static final float BODY_BASE_Y = 0.0F;
     private static final float BODY_BASE_Z = 1.0F;
-    /** 模型像素 → 世界单位换算（0.938 为 Murmol 包装模型二级缩放系数）。 */
-    private static final float BODY_PIXEL_SCALE = 0.0625F * 0.938F;
+    /**
+     * 模型像素 → 世界单位换算。Murmol 包装模型渲染时乘 0.938，故其换算为 0.0625 * 0.938；
+     * 本 mod 展平模型在标准 1/16 格人形空间（未乘 0.938），必须用 0.0625，否则站立悬空约 0.8 像素。
+     */
+    private static final float BODY_PIXEL_SCALE = 0.0625F;
+    /** 潜行时 body 上移量（模型像素）：蹲伏动画把脚底压低约 1.8 像素，+2 用于把脚底抬回地面。 */
+    private static final float CROUCH_RENDER_Y_DELTA = 2.0F;
     /** body 通道静息净值复刻：动画缺失时的回退（向下 13 / 向前 5 模型像素）。 */
     private static final float BODY_FALLBACK_Y = -13.0F;
     private static final float BODY_FALLBACK_Z = -5.0F;
@@ -181,7 +186,7 @@ public class LatexChenhuang extends AdvancedHumanoidModel<ChenhuangEntity> {
             poseStack.scale(scale.x(), scale.y(), scale.z());
         }
         float bodyX = pos.x();
-        float bodyY = pos.y() + BODY_BASE_Y;
+        float bodyY = pos.y() + BODY_BASE_Y + (entity.isCrouching() ? CROUCH_RENDER_Y_DELTA : 0.0F);
         float bodyZ = pos.z() + BODY_BASE_Z;
         poseStack.translate(-bodyX * BODY_PIXEL_SCALE, bodyY * BODY_PIXEL_SCALE + 0.75F, bodyZ * BODY_PIXEL_SCALE);
         if (rot != null) {

@@ -3,6 +3,10 @@ package mcr.changed_mythos.client.models.murmol;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import mcr.changed_mythos.entity.murmol.MurmolFormEntity;
+import net.foxyas.changedaddon.ability.WingFlapAbility;
+import net.foxyas.changedaddon.init.ChangedAddonAbilities;
+import net.ltxprogrammer.changed.ability.AbstractAbilityInstance;
 import net.ltxprogrammer.changed.client.renderer.animate.HumanoidAnimator;
 import net.ltxprogrammer.changed.client.renderer.model.AdvancedHumanoidModel;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
@@ -13,6 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -56,8 +61,14 @@ public abstract class MurmolFormModel<T extends ChangedEntity> extends AdvancedH
     /** 是否存在 moth_walk 附加腿动画。 */
     protected boolean hasLegWalk = false;
 
-    /** 模型像素 → 世界单位换算（0.938 为 Murmol 包装模型二级缩放系数）。 */
-    private static final float BODY_PIXEL_SCALE = 0.0625F * 0.938F;
+    /**
+     * 模型像素 → 世界单位换算。Murmol 的包装模型渲染时会乘二级翻转系数 0.938，故其像素换算为
+     * 0.0625 * 0.938；本 mod 展平后的模型直接使用标准 1/16 格人形空间（未乘 0.938），
+     * 因此这里必须是 0.0625，否则 body 位移会少 6.2%，导致站立时整只模型悬空约 0.8 模型像素。
+     */
+    private static final float BODY_PIXEL_SCALE = 0.0625F;
+    /** 潜行时 body 上移量（模型像素）：蹲伏动画把脚底压低约 1.8 像素，+2 用于把脚底抬回地面。 */
+    private static final float CROUCH_RENDER_Y_DELTA = 2.0F;
     /** 核心骨骼驱动形态 body 通道基准 Z 校准。 */
     private static final float BODY_BASE_Z = 1.0F;
     /** 包装模型旧骨骼烘焙位移（模型像素）：Y 向下 13 / Z 向前 5。 */
@@ -118,11 +129,8 @@ public abstract class MurmolFormModel<T extends ChangedEntity> extends AdvancedH
         if (entity.isSleeping()) {
             return "feral_sleep";
         }
-        if (entity.isFallFlying()) {
-            return "feral_elytra_fly";
-        }
-        // 飞行状态（创造飞行 / Changed 飞行能力）：狰、黯忿等使用 Murmol 的 feral_fly 动画
-        if (((Object) entity) instanceof Player player && player.getAbilities().flying) {
+        // 振翅（ChangedAddon WingFlapAbility）按住/蓄力，或玩家创造飞行：直接使用 Murmol 的 feral_fly 动画
+        if (isWingFlapping(entity) || isPlayerFlying(entity)) {
             return "feral_fly";
         }
         if (entity.isSwimming()) {
@@ -133,6 +141,13 @@ public abstract class MurmolFormModel<T extends ChangedEntity> extends AdvancedH
         }
         if (entity.getAttackAnim(1.0F) > 0.0F) {
             return "feral_attack";
+        }
+        // 具备振翅能力的形态（狰、黯忿）：滑翔或任意空中状态均使用 feral_fly，不再播放坠落/跳跃动画
+        if (hasWingFlapAbility(entity) && (entity.isFallFlying() || !entity.onGround())) {
+            return "feral_fly";
+        }
+        if (entity.isFallFlying()) {
+            return "feral_elytra_fly";
         }
         if (!entity.onGround()) {
             return entity.getDeltaMovement().y < -0.08F ? "feral_fall" : "feral_jump";
@@ -216,8 +231,41 @@ public abstract class MurmolFormModel<T extends ChangedEntity> extends AdvancedH
         if (!hasWings) {
             return;
         }
-        boolean flying = entity.isFallFlying() || !entity.onGround();
+        boolean flying = entity.isFallFlying() || !entity.onGround() || isWingFlapping(entity);
         bedrockPlayer.apply(entity, "wings", flying ? "wings_flying" : "wings_idle", t, bedrockMapping, bedrockBase, ageInTicks);
+    }
+
+    /** 取渲染实体对应的玩家（玩家兽化时渲染的是带 underlyingPlayer 的 ChangedEntity 镜像）。 */
+    @Nullable
+    private static Player getPlayer(ChangedEntity entity) {
+        if (((Object) entity) instanceof Player player) {
+            return player;
+        }
+        return entity.getUnderlyingPlayer();
+    }
+
+    /** 玩家是否处于创造/能力飞行状态（abilities.flying）。 */
+    private static boolean isPlayerFlying(ChangedEntity entity) {
+        Player player = getPlayer(entity);
+        return player != null && player.getAbilities().flying;
+    }
+
+    /** 振翅能力（ChangedAddon 的 WingFlapAbility）是否正在按住/蓄力；无该能力的形态恒为 false。 */
+    private static boolean isWingFlapping(ChangedEntity entity) {
+        AbstractAbilityInstance flap = entity.getAbilityInstance(ChangedAddonAbilities.WING_FLAP_ABILITY.get());
+        if (flap == null) {
+            return false;
+        }
+        if (flap.getController().getProgressActive() > 0.0F) {
+            return true;
+        }
+        return flap instanceof WingFlapAbility.AbilityInstance wingFlap
+                && (wingFlap.readyToDash || wingFlap.dashPower > 0.0F);
+    }
+
+    /** 是否具备振翅能力（ChangedAddon 的 WingFlapAbility，仅狰/黯忿等飞行形态）。 */
+    private static boolean hasWingFlapAbility(ChangedEntity entity) {
+        return entity.getAbilityInstance(ChangedAddonAbilities.WING_FLAP_ABILITY.get()) != null;
     }
 
     /** 头部视线（Murmol applyHeadLook 语义）。 */
@@ -271,12 +319,13 @@ public abstract class MurmolFormModel<T extends ChangedEntity> extends AdvancedH
             baseZ = BODY_FALLBACK_Z;
         }
         float bodyX = pos == null ? 0.0F : pos.x();
-        float bodyY = (pos == null ? 0.0F : pos.y()) + baseY + (entity.isCrouching() ? 2.0F : 0.0F);
+        float bodyY = (pos == null ? 0.0F : pos.y()) + baseY
+                + (entity.isCrouching() ? CROUCH_RENDER_Y_DELTA : 0.0F);
         float bodyZ = pos == null ? 0.0F : pos.z();
-        // Changed 在 setupRotations 之后才施加 entity.getRenderScale()，而 Murmol 是先缩放再 setupRotations。
-        // 这里按渲染缩放做共轭（位移乘 scale、旋转不变），让 body 偏移随体型一同缩放；
+        // Changed 在 setupRotations 之后才施加渲染缩放（0.15.7 无 SCALE 属性，由渲染器 scale() 按 mythosScale 施加），
+        // 而 Murmol 是先缩放再 setupRotations。这里按渲染缩放做共轭（位移乘 scale、旋转不变），让 body 偏移随体型一同缩放；
         // 否则大体型形态（狰/黯忿）悬空、小体型形态（落瓣春花）下陷。
-        float renderScale = entity.getRenderScale(partialTick);
+        float renderScale = entity instanceof MurmolFormEntity form ? form.mythosScale() : 1.0F;
         poseStack.translate(-bodyX * BODY_PIXEL_SCALE * renderScale,
                 (bodyY * BODY_PIXEL_SCALE + 0.75F) * renderScale,
                 bodyZ * BODY_PIXEL_SCALE * renderScale);

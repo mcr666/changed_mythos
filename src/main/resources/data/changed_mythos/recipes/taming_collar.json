@@ -3,7 +3,7 @@
   "category": "equipment",
   "pattern": [
     " l ",
-    "i i",
+    "ici",
     " l "
   ],
   "key": {
@@ -12,6 +12,9 @@
     },
     "i": {
       "item": "minecraft:iron_ingot"
+    },
+    "c": {
+      "item": "changed_addon:containment_container"
     }
   },
   "result": {

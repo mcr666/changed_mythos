@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "activated=false": { "model": "changed_mythos:block/reshape_vow_block" },
+    "activated=true": { "model": "changed_mythos:block/reshape_vow_block_active" }
+  }
+}

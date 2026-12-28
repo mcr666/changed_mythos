@@ -48,6 +48,8 @@ public class ChangedMythic {
 
         // 契约之证 S2C 同步通道（拴缚状态）
         mcr.changed_mythos.network.VowNetwork.register();
+        // 抑制容器 S2C 同步通道（收容状态）
+        mcr.changed_mythos.network.ContainmentNetwork.register();
 
         // FirstPersonModel 联动（客户端，软依赖）：第一人称兽身后向偏移（自 MurmolMod 移植）
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {

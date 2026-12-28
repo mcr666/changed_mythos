@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * KomainuEntity 渲染器 —— 自 MurmolMod 移植。
@@ -41,10 +42,30 @@ public class KomainuRenderer extends AdvancedHumanoidRenderer<KomainuEntity, Lat
         }
     }
 
+    /** 与 Changed 幼崽等非人形形态一致：游泳 / 爬行 / 鞘翅飞行时不把身体翻转 90°。 */
+    @Override
+    protected boolean isEntityUprightType(@NotNull KomainuEntity entity) {
+        return false;
+    }
+
     @Override
     protected void setupRotations(KomainuEntity entity, PoseStack poseStack, float bob, float bodyYaw, float partialTick) {
         super.setupRotations(entity, poseStack, bob, LatexKomainu.frozenBodyYaw(entity, bodyYaw), partialTick);
         this.formModel.applyBodyRenderTransform(entity, poseStack, entity.tickCount + partialTick);
+    }
+
+    @Override
+    protected void scale(KomainuEntity entity, PoseStack poseStack, float partialTick) {
+        super.scale(entity, poseStack, partialTick);
+        // Changed 0.15.7 的 scaleForBPI 为空，且无 getRenderScale()，此处手动应用 BPI 体型
+        float bpiSize = entity.getBasicPlayerInfo().getSize(entity);
+        if (bpiSize != 1.0F) {
+            poseStack.scale(bpiSize, bpiSize, bpiSize);
+        }
+        float scale = entity.mythosScale();
+        if (scale != 1.0F) {
+            poseStack.scale(scale, scale, scale);
+        }
     }
 
     @Override

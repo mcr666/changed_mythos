@@ -53,6 +53,10 @@ public final class VowClientRestraint {
         if (!bound || Minecraft.getInstance().player == null) {
             return;
         }
+        // 创造模式玩家被拴时仅受移动范围限制（服务端同步豁免），客户端不拦截按键
+        if (Minecraft.getInstance().player.isCreative()) {
+            return;
+        }
         if (event.isAttack() || event.isUseItem() || event.isPickBlock()) {
             event.setCanceled(true);
             event.setSwingHand(false);
@@ -66,7 +70,7 @@ public final class VowClientRestraint {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null) {
+        if (minecraft.player == null || minecraft.player.isCreative()) {
             return;
         }
         while (minecraft.options.keyDrop.consumeClick()) {

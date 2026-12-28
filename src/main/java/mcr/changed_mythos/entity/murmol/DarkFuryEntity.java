@@ -27,10 +27,8 @@ import java.util.Objects;
  * Murmol 属性修饰：生命 +10、护甲 +4、体型 +0.6、攻击 +1.5、击退 +0.5、移速 +0.01。
  */
 public class DarkFuryEntity extends MurmolFormEntity {
-    /** 飞行耐力上限（秒），与 Changed 背翼飞行胶兽的创造飞行节点加成一致。 */
     public static AttributeSupplier.Builder createDarkFuryAttributes() {
-        return ChangedEntity.createLatexAttributes()
-                .add(ChangedAttributes.MAX_FLIGHT_STAMINA.get(), 8.0D);
+        return ChangedEntity.createLatexAttributes();
     }
 
     @Override
@@ -38,11 +36,14 @@ public class DarkFuryEntity extends MurmolFormEntity {
         super.setAttributes(attributes);
         Objects.requireNonNull(attributes.getInstance(Attributes.MAX_HEALTH)).setBaseValue(34.0);
         Objects.requireNonNull(attributes.getInstance(Attributes.ARMOR)).setBaseValue(8.0);
-        Objects.requireNonNull(attributes.getInstance(ChangedAttributes.SCALE.get())).setBaseValue(1.6);
         Objects.requireNonNull(attributes.getInstance(Attributes.ATTACK_DAMAGE)).setBaseValue(4.5);
         Objects.requireNonNull(attributes.getInstance(Attributes.ATTACK_KNOCKBACK)).setBaseValue(0.5);
         Objects.requireNonNull(attributes.getInstance(Attributes.MOVEMENT_SPEED)).setBaseValue(1.1);
-        Objects.requireNonNull(attributes.getInstance(ChangedAttributes.MAX_FLIGHT_STAMINA.get())).setBaseValue(8.0);
+    }
+
+    @Override
+    public float mythosScale() {
+        return 1.6F;
     }
 
     public DarkFuryEntity(EntityType<? extends DarkFuryEntity> type, Level level) {

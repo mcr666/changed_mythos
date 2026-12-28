@@ -10,7 +10,6 @@ import net.ltxprogrammer.changed.init.ChangedItems;
 import net.ltxprogrammer.changed.item.Syringe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -43,10 +42,6 @@ public class ChangedMythicItems {
     public static final RegistryObject<Item> LOST_REMNANT_SOUL =
             ITEMS.register("lost_remnant_soul", () -> new Item(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
 
-    /** 魂之瓶（自 MurmolMod 复制）：唤灵台收取工具，暂无功能。 */
-    public static final RegistryObject<Item> SOUL_BOTTLE =
-            ITEMS.register("soul_bottle", () -> new Item(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
-
     /** 照妖镜：右键被点击面放置照妖镜方块。 */
     public static final RegistryObject<Item> YAOGAO_MIRROR =
             ITEMS.register("yaogao_mirror", () -> new YaogaoMirrorItem(new Item.Properties().stacksTo(1)));
@@ -59,22 +54,22 @@ public class ChangedMythicItems {
     public static final RegistryObject<Item> RESHAPE_VOW =
             ITEMS.register("reshape_vow", () -> new ReshapeVowItem(new Item.Properties().stacksTo(1)));
 
-    /** 驯服项圈（自 ssc-extras 移植，穿胸甲槽）：禁止破坏/放置方块与攻击，栅栏门仅 5% 概率挣脱打开。 */
+    /** 驯服项圈（自 ssc-extras 移植，changed:neck 饰品槽）：禁止破坏/放置方块与攻击，栅栏门仅 5% 概率挣脱打开。 */
     public static final RegistryObject<Item> TAMING_COLLAR =
             ITEMS.register("taming_collar", () -> new RestraintAccessoryItem(
-                    ArmorItem.Type.CHESTPLATE, RestraintAccessoryItem.Kind.TAMING_COLLAR,
+                    RestraintAccessoryItem.Kind.TAMING_COLLAR,
                     new Item.Properties().stacksTo(1)));
 
-    /** 铁制龙爪靴（自 ssc-extras 移植，穿靴子槽）：束缚双手，仅主手可进食，禁止破坏/放置与持物交互。 */
-    public static final RegistryObject<Item> DRAKE_SHOES =
-            ITEMS.register("drake_shoes", () -> new RestraintAccessoryItem(
-                    ArmorItem.Type.BOOTS, RestraintAccessoryItem.Kind.DRAKE_SHOES,
-                    new Item.Properties().stacksTo(1)));
-
-    /** 致盲缰绳（自 ssc-extras 移植，穿头盔槽）：穿戴期间持续失明，限制视野。 */
+    /** 致盲缰绳（自 ssc-extras 移植，changed:head 饰品槽）：穿戴期间持续失明，限制视野。 */
     public static final RegistryObject<Item> BLINDING_REIN =
             ITEMS.register("blinding_rein", () -> new RestraintAccessoryItem(
-                    ArmorItem.Type.HELMET, RestraintAccessoryItem.Kind.BLINDING_REIN,
+                    RestraintAccessoryItem.Kind.BLINDING_REIN,
+                    new Item.Properties().stacksTo(1)));
+
+    /** 下界合金爪尖（自 ssc-extras 移植，changed:hands 饰品槽）：穿戴时玩家双手长出爪子（客户端渲染）。 */
+    public static final RegistryObject<Item> NETHERITE_CLAW_TIPS =
+            ITEMS.register("netherite_claw_tips", () -> new RestraintAccessoryItem(
+                    RestraintAccessoryItem.Kind.CLAW_TIPS,
                     new Item.Properties().stacksTo(1)));
 
     /** 永茂之花：攻击伤害 4、耐久 256 的花之武器，自带夺灵者 III 附魔（任意树叶 + 任意八朵花合成）。 */
@@ -105,13 +100,12 @@ public class ChangedMythicItems {
                     .displayItems((params, output) -> {
                         output.accept(LOST_REMNANT_SOUL.get());
                         output.accept(BEAST_SOUL.get());
-                        output.accept(SOUL_BOTTLE.get());
                         output.accept(YAOGAO_MIRROR.get());
                         output.accept(BANZA.get());
                         output.accept(RESHAPE_VOW.get());
-                        output.accept(TAMING_COLLAR.get());
-                        output.accept(DRAKE_SHOES.get());
+                        output.accept(TAMING_COLLAR.get().getDefaultInstance());
                         output.accept(BLINDING_REIN.get());
+                        output.accept(NETHERITE_CLAW_TIPS.get());
                         output.accept(EVERBLOOM_FLOWER.get().getDefaultInstance());
                         // 按物品类型分组排序：信物 → 注射器 → 烧瓶 → 箭矢（每组内按形态顺序）
                         for (ChangedMythicForms.FormDef def : ChangedMythicForms.ALL) {

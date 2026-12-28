@@ -65,7 +65,7 @@ public class ChangedMythicEntities {
 
     // ==== 已移植形态 ====
 
-    /** 乘黄（Chenhuang）：自 MurmolMod 移植，生命+4/击退+0.5/护甲+2。 */
+    /** 乘黄（Chenhuang）：自 MurmolMod 移植，生命+4/击退 1.0/护甲+2。 */
     public static final RegistryObject<EntityType<ChenhuangEntity>> CHEN_HUANG =
             registerSpawning("chen_huang", 0xE8C34A, 0xFFF3B0,
                     EntityType.Builder.<ChenhuangEntity>of(ChenhuangEntity::new, MobCategory.MONSTER)

@@ -1,0 +1,15 @@
+{
+  "entities": [
+    "changed_mythos:chen_huang",
+    "changed_mythos:luohong",
+    "changed_mythos:moss_beast",
+    "changed_mythos:komainu",
+    "changed_mythos:ferocious",
+    "changed_mythos:dark_fury"
+  ],
+  "slots": [
+    "changed:neck",
+    "changed:hands",
+    "changed:head"
+  ]
+}

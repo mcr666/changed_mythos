@@ -27,10 +27,8 @@ import java.util.Objects;
  * Murmol 属性修饰：生命 +10、击退 +0.5、护甲 +5、体型 +0.5。
  */
 public class FerociousEntity extends MurmolFormEntity {
-    /** 飞行耐力上限（秒），与 Changed 背翼飞行胶兽的创造飞行节点加成一致。 */
     public static AttributeSupplier.Builder createFerociousAttributes() {
-        return ChangedEntity.createLatexAttributes()
-                .add(ChangedAttributes.MAX_FLIGHT_STAMINA.get(), 8.0D);
+        return ChangedEntity.createLatexAttributes();
     }
 
     @Override
@@ -39,8 +37,11 @@ public class FerociousEntity extends MurmolFormEntity {
         Objects.requireNonNull(attributes.getInstance(Attributes.MAX_HEALTH)).setBaseValue(34.0);
         Objects.requireNonNull(attributes.getInstance(Attributes.ATTACK_KNOCKBACK)).setBaseValue(0.5);
         Objects.requireNonNull(attributes.getInstance(Attributes.ARMOR)).setBaseValue(9.0);
-        Objects.requireNonNull(attributes.getInstance(ChangedAttributes.SCALE.get())).setBaseValue(1.5);
-        Objects.requireNonNull(attributes.getInstance(ChangedAttributes.MAX_FLIGHT_STAMINA.get())).setBaseValue(8.0);
+    }
+
+    @Override
+    public float mythosScale() {
+        return 1.5F;
     }
 
     public FerociousEntity(EntityType<? extends FerociousEntity> type, Level level) {

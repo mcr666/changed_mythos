@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "changed_mythos:block/feral_altar_top",
+    "particle": "changed_mythos:block/feral_altar_top"
+  }
+}

@@ -2,6 +2,7 @@ package mcr.changed_mythos.init;
 
 import mcr.changed_mythos.ChangedMythic;
 import mcr.changed_mythos.block.BanzaBlock;
+import mcr.changed_mythos.block.ReshapeVowBlock;
 import mcr.changed_mythos.block.YaogaoMirrorBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -37,4 +38,15 @@ public class ChangedMythicBlocks {
                             .mapColor(MapColor.STONE)
                             .strength(2.0F, 6.0F)
                             .sound(SoundType.DEEPSLATE)));
+
+    /** 契约之证方块：硬度和石头一致；不加入任何挖掘标签，任何工具都无法加速挖掘。
+     *  由契约之证物品潜行右键放置（无方块物品、无掉落物），玩家或生物触碰即被拴在其方块中心；
+     *  有拴缚锚点指向时进入激活态（水平四面切换为兽首浮雕贴图）。 */
+    public static final RegistryObject<Block> RESHAPE_VOW_BLOCK =
+            REGISTRY.register("reshape_vow_block", () -> new ReshapeVowBlock(
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_RED)
+                            .strength(1.5F, 6.0F)
+                            .sound(SoundType.STONE)
+                            .noLootTable()));
 }

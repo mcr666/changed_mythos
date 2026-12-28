@@ -9,9 +9,7 @@ import mcr.changed_mythos.entity.murmol.LuohongEntity;
 import mcr.changed_mythos.entity.murmol.MossBeastEntity;
 import net.foxyas.changedaddon.init.ChangedAddonAbilities;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
-import net.ltxprogrammer.changed.init.ChangedAbilities;
 import net.ltxprogrammer.changed.init.ChangedRegistry;
-import net.ltxprogrammer.changed.init.ChangedVariantFeatures;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
@@ -41,26 +39,23 @@ public class ChangedMythicTransfurVariants {
 
     // ==== 已移植形态 ====
 
-    /** 乘黄形态：夜视 + 挥爪（复用 Changed Addon 的爪子能力 changed_addon:claws：切换爪击状态、空手攻击横扫、破坏树叶/羊毛加速）+ 嘴叼物品（对应 Murmol 模型的 mouth_item 概念，由 Changed 的 LatexItemInHandLayer 挂在 Head 锚点渲染）。 */
+    /** 乘黄形态：挥爪（复用 Changed Addon 的爪子能力 changed_addon:claws：切换爪击状态、空手攻击横扫、破坏树叶/羊毛加速）+ 嘴叼物品（对应 Murmol 模型的 mouth_item 概念，由 Changed 的 LatexItemInHandLayer 挂在 Head 锚点渲染）。 */
     public static final RegistryObject<TransfurVariant<ChenhuangEntity>> CHEN_HUANG =
             REGISTRY.register("form_cheng_huang", () -> TransfurVariant.Builder.of(ChangedMythicEntities.CHEN_HUANG)
-                    .nightVision()
                     .addAbility(ChangedAddonAbilities.CLAWS)
                     .holdItemsInMouth()
                     .build());
 
-    /** 落瓣春花：夜视 + 挥爪（Changed Addon 的 changed_addon:claws）+ 嘴叼物品。 */
+    /** 落瓣春花：挥爪（Changed Addon 的 changed_addon:claws）+ 嘴叼物品。 */
     public static final RegistryObject<TransfurVariant<LuohongEntity>> LUOHONG =
             REGISTRY.register("form_luohong", () -> TransfurVariant.Builder.of(ChangedMythicEntities.LUOHONG)
-                    .nightVision()
                     .addAbility(ChangedAddonAbilities.CLAWS)
                     .holdItemsInMouth()
                     .build());
 
-    /** 苔叶兽：夜视 + 挥爪 + 散落孢子（周围一圈随机洒落孢子花粒子）+ 嘴叼物品。 */
+    /** 苔叶兽：挥爪 + 散落孢子（周围一圈随机洒落孢子花粒子）+ 嘴叼物品。 */
     public static final RegistryObject<TransfurVariant<MossBeastEntity>> MOSS_BEAST =
             REGISTRY.register("form_moss_beast", () -> TransfurVariant.Builder.of(ChangedMythicEntities.MOSS_BEAST)
-                    .nightVision()
                     .addAbility(ChangedAddonAbilities.CLAWS)
                     .addAbility(ChangedMythicAbilities.SPORE_SCATTER)
                     .holdItemsInMouth()
@@ -76,25 +71,23 @@ public class ChangedMythicTransfurVariants {
                     .addAbility(ChangedMythicAbilities.KOMAINU_AUTO_STATUE)
                     .build());
 
-    /** 狰：夜视 + 挥爪 + 飞行（同 Changed 背翼飞行胶兽：翼拍能力 + 创造飞行 + 滑翔，背翼能力树见 winged_back 标签）+ 嘴叼物品。 */
+    /** 狰：夜视 + 挥爪 + 滑翔/创造飞行（0.15.7 的 canCreativeFly = parent.canGlide，glide 即具备飞行）+ 振翅（ChangedAddon 的 WingFlapAbility）+ 嘴叼物品。 */
     public static final RegistryObject<TransfurVariant<FerociousEntity>> FEROCIOUS =
             REGISTRY.register("form_ferocious", () -> TransfurVariant.Builder.of(ChangedMythicEntities.FEROCIOUS)
                     .nightVision()
                     .glide()
-                    .addVariantFeature(ChangedVariantFeatures.FLIGHT, 1.0)
                     .addAbility(ChangedAddonAbilities.CLAWS)
-                    .addAbility(ChangedAbilities.WING_FLAP)
+                    .addAbility(ChangedAddonAbilities.WING_FLAP_ABILITY)
                     .holdItemsInMouth()
                     .build());
 
-    /** 黯忿：夜视 + 挥爪 + 飞行（同 Changed 背翼飞行胶兽：翼拍能力 + 创造飞行 + 滑翔，背翼能力树见 winged_back 标签）+ 嘴叼物品。 */
+    /** 黯忿：夜视 + 挥爪 + 滑翔/创造飞行（0.15.7 的 canCreativeFly = parent.canGlide，glide 即具备飞行）+ 振翅（ChangedAddon 的 WingFlapAbility）+ 嘴叼物品。 */
     public static final RegistryObject<TransfurVariant<DarkFuryEntity>> DARK_FURY =
             REGISTRY.register("form_dark_fury", () -> TransfurVariant.Builder.of(ChangedMythicEntities.DARK_FURY)
                     .nightVision()
                     .glide()
-                    .addVariantFeature(ChangedVariantFeatures.FLIGHT, 1.0)
                     .addAbility(ChangedAddonAbilities.CLAWS)
-                    .addAbility(ChangedAbilities.WING_FLAP)
+                    .addAbility(ChangedAddonAbilities.WING_FLAP_ABILITY)
                     .holdItemsInMouth()
                     .build());
 

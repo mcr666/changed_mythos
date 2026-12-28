@@ -92,11 +92,11 @@ repositories {
     // 该镜像当前网络不可达（连接会挂起），放到可直连仓库之后，避免新依赖解析卡住
     maven { url = 'https://lss233.littleservice.cn/repositories/minecraft' }
 
-    // 共享 Changed_Creatures 的本地 maven 仓库（含 Changed / Changed Addon jar），
+    // 共享文档目录下 Changed_Creatures 的本地 maven 仓库（含 Changed / Changed Addon jar），
     // 避免重复存放 315MB 的 jar 文件
     maven {
         name = "Changed_Local_file"
-        url = uri("${rootProject.projectDir}/Changed_Creatures/libs")
+        url = uri("${rootProject.projectDir}/../document/Changed_Creatures/libs")
     }
 }
 
@@ -108,8 +108,9 @@ dependencies {
     // 它是 SRG 映射的发行版 jar（供玩家生产环境用），放进 dev 运行时会与
     // fg.deobf 提供的 deobf 版产生 modid "changed" 重复且映射不匹配导致崩溃。
     // dev 的 runClient 已由下方 fg.deobf 自动带上 deobf 版 Changed 前置。
-    implementation fg.deobf("net.ltxprogrammer.changed:Changed-m1.20.1-f47.4.0:v0.16.0")
-    implementation fg.deobf("com.foxyas.changed_addon:Changed-Addon-Rework:3.0.0")
+    // 目标运行环境为 Changed 0.15.7 + ChangedAddon 2.9.9（与玩家实例 1.20.1-F 一致）
+    implementation fg.deobf("net.ltxprogrammer.changed:Changed-m1.20.1-f47.4.0:v0.15.7")
+    implementation fg.deobf("com.foxyas.changed_addon:Changed-Addon-Rework:2.9.9")
 
     // 测试客户端可选 mod：JER + 其强制前置 JEI（1.20.1 Forge），走 deobf 才能匹配 dev 映射
     runtimeOnly fg.deobf("maven.modrinth:just-enough-resources-jer:1.4.0.247")

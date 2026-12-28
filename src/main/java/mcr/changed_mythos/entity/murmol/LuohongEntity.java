@@ -32,7 +32,11 @@ public class LuohongEntity extends MurmolFormEntity {
         Objects.requireNonNull(attributes.getInstance(Attributes.MAX_HEALTH)).setBaseValue(20.0);
         Objects.requireNonNull(attributes.getInstance(Attributes.MOVEMENT_SPEED)).setBaseValue(1.25);
         Objects.requireNonNull(attributes.getInstance(ChangedAttributes.JUMP_STRENGTH.get())).setBaseValue(1.2);
-        Objects.requireNonNull(attributes.getInstance(ChangedAttributes.SCALE.get())).setBaseValue(0.75);
+    }
+
+    @Override
+    public float mythosScale() {
+        return 0.75F;
     }
 
     public LuohongEntity(EntityType<? extends LuohongEntity> type, Level level) {

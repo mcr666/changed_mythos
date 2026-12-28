@@ -13,9 +13,9 @@ import net.minecraft.world.level.Level;
  *
  * <p>碰撞箱与视角（眼睛）高度沿用 Changed 自身的机制：{@code TransfurVariantInstance} 的
  * {@code getDimensions} / {@code getTransfurEyeHeight} 直接读取形态实体的
- * {@code getDimensions(pose)} 与 {@code getEyeHeight(pose)}；{@link ChangedEntity#getStandingEyeHeight}
- * = 碰撞箱高度 × {@code getEyeHeightMul(pose)}，且碰撞箱高度会被 {@code getDimensions}
- * 按体型（ChangedAttributes.SCALE + renderScale）动态缩放。
+ * {@code getDimensions(pose)} 与 {@code getStandingEyeHeight(pose, dimensions)}；
+ * 碰撞箱与视角高度由 {@code getDimensions} 按 {@link #mythosScale()} 动态缩放
+ * （Changed 0.15.7 没有 0.16 的 ChangedAttributes.SCALE 属性，故由本类自行实现体型缩放）。
  *
  * <p>数值对齐 MurmolMod 的野性玩家（FeralPlayerDimensionsMixin / FeralPlayerDimensions）：
  * 站立碰撞箱高 1.1、视角 1.0；蹲下 / 游泳 / 滑翔 / 旋转攻击时碰撞箱高 0.9、视角 0.82。
@@ -43,23 +43,32 @@ public abstract class MurmolFormEntity extends ChangedEntity {
                 || pose == Pose.SPIN_ATTACK;
     }
 
-    @Override
-    public EntityDimensions getDimensions(Pose pose) {
-        EntityDimensions dims = super.getDimensions(pose);
-        if (usesCrouchDimensions(pose)) {
-            float scale = this.getScale();
-            // Changed 原版蹲下为高-0.3（0.8）、游泳为 宽×宽（0.7×0.7），这里统一改为 Murmol 的 0.9 高（按体型缩放）
-            return EntityDimensions.scalable(dims.width, CROUCH_HEIGHT * scale);
-        }
-        return dims;
+    /** 体型缩放（0.15.7 无 ChangedAttributes.SCALE，由形态子类覆写；渲染、碰撞箱、视角共用）。 */
+    public float mythosScale() {
+        return 1.0F;
     }
 
     @Override
-    protected float getEyeHeightMul(Pose pose) {
-        // Changed 的视角高度 = 碰撞箱高 × 系数；这里换成 Murmol 的 1.0 / 0.82（体型 1.0 时）
-        return usesCrouchDimensions(pose)
+    public EntityDimensions getDimensions(Pose pose) {
+        EntityDimensions dims = super.getDimensions(pose);
+        float scale = this.mythosScale();
+        // Changed 0.15.7 的 super.getDimensions 不携带 BPI 体型因子，这里统一对所有姿势应用
+        float sizeFactor = this.getBasicPlayerInfo().getSize(this) * this.getScale();
+        float width = dims.width * sizeFactor * scale;
+        if (usesCrouchDimensions(pose)) {
+            return EntityDimensions.scalable(width, CROUCH_HEIGHT * sizeFactor * scale);
+        }
+        return EntityDimensions.scalable(width, dims.height * sizeFactor * scale);
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
+        // Changed 0.15.7 的 getEyeHeight(Pose, dims) 为 final，实际可重写的是 getStandingEyeHeight
+        // 视角高度 = 碰撞箱高 × 系数；系数对应 Murmol 的 1.0 / 0.82（体型 1.0 时）
+        float mul = usesCrouchDimensions(pose)
                 ? CROUCH_EYE_HEIGHT / CROUCH_HEIGHT
                 : STANDING_EYE_HEIGHT / BASE_HEIGHT;
+        return dimensions.height * mul;
     }
 
     /**
