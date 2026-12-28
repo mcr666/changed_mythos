@@ -71,23 +71,25 @@ public class ChangedMythicTransfurVariants {
                     .addAbility(ChangedMythicAbilities.KOMAINU_AUTO_STATUE)
                     .build());
 
-    /** 狰：夜视 + 挥爪 + 滑翔/创造飞行（0.15.7 的 canCreativeFly = parent.canGlide，glide 即具备飞行）+ 振翅（ChangedAddon 的 WingFlapAbility）+ 嘴叼物品。 */
+    /** 狰：夜视 + 挥爪 + 滑翔/创造飞行（0.15.7 的 canCreativeFly = parent.canGlide，glide 即具备飞行）+ 振翅（ChangedAddon 的 WingFlapAbility）+ 骑乘接管开关 + 嘴叼物品。 */
     public static final RegistryObject<TransfurVariant<FerociousEntity>> FEROCIOUS =
             REGISTRY.register("form_ferocious", () -> TransfurVariant.Builder.of(ChangedMythicEntities.FEROCIOUS)
                     .nightVision()
                     .glide()
                     .addAbility(ChangedAddonAbilities.CLAWS)
                     .addAbility(ChangedAddonAbilities.WING_FLAP_ABILITY)
+                    .addAbility(ChangedMythicAbilities.RIDER_CONTROL)
                     .holdItemsInMouth()
                     .build());
 
-    /** 黯忿：夜视 + 挥爪 + 滑翔/创造飞行（0.15.7 的 canCreativeFly = parent.canGlide，glide 即具备飞行）+ 振翅（ChangedAddon 的 WingFlapAbility）+ 嘴叼物品。 */
+    /** 黯忿：夜视 + 挥爪 + 滑翔/创造飞行（0.15.7 的 canCreativeFly = parent.canGlide，glide 即具备飞行）+ 振翅（ChangedAddon 的 WingFlapAbility）+ 骑乘接管开关 + 嘴叼物品。 */
     public static final RegistryObject<TransfurVariant<DarkFuryEntity>> DARK_FURY =
             REGISTRY.register("form_dark_fury", () -> TransfurVariant.Builder.of(ChangedMythicEntities.DARK_FURY)
                     .nightVision()
                     .glide()
                     .addAbility(ChangedAddonAbilities.CLAWS)
                     .addAbility(ChangedAddonAbilities.WING_FLAP_ABILITY)
+                    .addAbility(ChangedMythicAbilities.RIDER_CONTROL)
                     .holdItemsInMouth()
                     .build());
 

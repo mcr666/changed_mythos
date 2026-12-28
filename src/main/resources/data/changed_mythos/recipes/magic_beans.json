@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " W ",
+    "W W",
+    "SSS"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:pink_wool"
+    },
+    "S": {
+      "item": "changed_mythos:beast_soul"
+    }
+  },
+  "result": {
+    "item": "changed_mythos:magic_beans",
+    "count": 1
+  }
+}

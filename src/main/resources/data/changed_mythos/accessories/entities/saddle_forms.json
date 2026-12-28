@@ -1,0 +1,9 @@
+{
+  "entities": [
+    "changed_mythos:ferocious",
+    "changed_mythos:dark_fury"
+  ],
+  "slots": [
+    "changed:lower_body"
+  ]
+}

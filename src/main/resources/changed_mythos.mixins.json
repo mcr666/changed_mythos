@@ -10,7 +10,10 @@
     "ContainmentContainerBlockMixin",
     "FallingBlockEntityLandMixin",
     "ItemStackMaxStackSizeMixin",
+    "LivingEntityJumpAccessor",
+    "MountPassengerOffsetMixin",
     "PlayerEyeHeightMixin",
+    "PlayerTravelMixin",
     "TargetingConditionsMixin"
   ],
   "client": [

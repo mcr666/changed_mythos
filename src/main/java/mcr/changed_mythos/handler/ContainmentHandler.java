@@ -223,7 +223,6 @@ public final class ContainmentHandler {
                     restoreGameMode(player, gameMode);
                     lockInside(player, level, pos);
                     ContainmentNetwork.sendContained(player, true);
-                    player.displayClientMessage(Component.translatable("message.changed_mythos.containment.entered"), true);
                 }
             } else {
                 ContainmentTransit.get(server).remove(captureId);
@@ -265,7 +264,6 @@ public final class ContainmentHandler {
                 unlock(player, level, findExitPos(level, pos));
                 restoreGameMode(player, gameMode);
                 ContainmentNetwork.sendContained(player, false);
-                player.displayClientMessage(Component.translatable("message.changed_mythos.containment.released"), true);
             } else {
                 ContainmentIndex.get(server).setPendingGameMode(playerId, gameMode < 0 ? GameType.SURVIVAL.getId() : gameMode);
             }
@@ -291,7 +289,6 @@ public final class ContainmentHandler {
                 unlock(player, level, findExitPos(level, pos));
                 restoreGameMode(player, gameMode);
                 ContainmentNetwork.sendContained(player, false);
-                player.displayClientMessage(Component.translatable("message.changed_mythos.containment.released"), true);
             } else {
                 ContainmentIndex.get(server).setPendingGameMode(playerId, gameMode < 0 ? GameType.SURVIVAL.getId() : gameMode);
             }
@@ -395,18 +392,22 @@ public final class ContainmentHandler {
         tryCaptureWithItem(event, actor, event.getTarget(), event.getItemStack());
     }
 
-    /** 手持堆叠的空容器装入目标时只消耗一个：返回装填用的单份容器，剩余空容器留在手上（满则掉落装填后的容器）。 */
+    /** 手持堆叠的空容器装入目标时只消耗一个：从手上减少一个，返回装填用的单份容器（调用方写好收容 tag 后再入包）。 */
     private static ItemStack takeSingleContainer(ServerPlayer actor, ItemStack stack) {
         if (stack.getCount() <= 1) {
             return stack;
         }
-        ItemStack captured = stack.copyWithCount(1);
         stack.shrink(1);
+        actor.inventoryMenu.broadcastChanges();
+        return stack.copyWithCount(1);
+    }
+
+    /** 将写好收容 tag 的装填容器放入背包（背包满则掉落脚下）。带 tag 的栈不会与手上剩余空容器合并。 */
+    private static void giveFilledContainer(ServerPlayer actor, ItemStack captured) {
         if (!actor.getInventory().add(captured)) {
             actor.drop(captured, false);
         }
         actor.inventoryMenu.broadcastChanges();
-        return captured;
     }
 
     /** 手持抑制容器物品右键已兽化玩家 / 胶兽生物：装入物品（玩家转运无时限，生物 5 秒未摆放自动释放）。 */
@@ -459,6 +460,8 @@ public final class ContainmentHandler {
             tag.putString(TAG_VARIANT, variant.getFormId().toString());
             tag.putInt(TAG_CONTAINED_GAMEMODE, originalMode.getId());
             tag.putString(TAG_CONTAINED_NAME, target.getScoreboardName());
+            // 先写 tag 再入包，避免与剩余空容器合并导致收容记录丢失
+            giveFilledContainer(serverActor, capturedStack);
 
             target.setGameMode(GameType.SPECTATOR);
             if (target.isPassenger()) {
@@ -469,11 +472,7 @@ public final class ContainmentHandler {
             }
             // 玩家转运无自动释放时限（物品丢失才释放；生物仍保留 5 秒时限）
             ContainmentTransit.get(server).start(target.getUUID(), originalMode.getId(), Long.MAX_VALUE);
-            serverActor.inventoryMenu.broadcastChanges();
             ContainmentNetwork.sendContained(target, true);
-            target.displayClientMessage(Component.translatable("message.changed_mythos.containment.entered_item"), true);
-            serverActor.displayClientMessage(Component.translatable("message.changed_mythos.containment.captured",
-                    target.getScoreboardName()), true);
             serverActor.level().playSound(null, target.blockPosition(), SoundEvents.BOTTLE_FILL,
                     SoundSource.PLAYERS, 1.0F, 0.8F);
             event.setCanceled(true);
@@ -499,12 +498,11 @@ public final class ContainmentHandler {
         tag.putUUID(TAG_CAPTURE_ID, captureId);
         tag.putString(TAG_VARIANT, formId);
         tag.putString(TAG_CONTAINED_NAME, mobName.getString());
+        // 先写 tag 再入包，避免与剩余空容器合并导致收容记录丢失
+        giveFilledContainer(serverActor, capturedStack);
         changed.discard();
         ContainmentTransit.get(server).startMob(captureId, formId, serverActor.level().dimension(), capturePos,
                 server.overworld().getGameTime() + ContainmentTransit.CAPTURE_TICKS);
-        serverActor.inventoryMenu.broadcastChanges();
-        serverActor.displayClientMessage(Component.translatable("message.changed_mythos.containment.captured",
-                mobName), true);
         serverActor.level().playSound(null, capturePos, SoundEvents.BOTTLE_FILL,
                 SoundSource.PLAYERS, 1.0F, 0.8F);
         event.setCanceled(true);
@@ -694,7 +692,6 @@ public final class ContainmentHandler {
             unlock(captured, null, null);
             captured.setGameMode(GameType.byId(entry.originalGameMode()));
             ContainmentNetwork.sendContained(captured, false);
-            captured.displayClientMessage(Component.translatable("message.changed_mythos.containment.released_item"), true);
         } else {
             ContainmentIndex.get(server).setPendingGameMode(key, entry.originalGameMode());
         }
@@ -728,9 +725,6 @@ public final class ContainmentHandler {
         }
         entity.moveTo(pos.x, pos.y, pos.z, level.random.nextFloat() * 360.0F, 0.0F);
         level.addFreshEntity(entity);
-        if (held != null) {
-            held.holder().displayClientMessage(Component.translatable("message.changed_mythos.containment.released_mob"), true);
-        }
     }
 
     // ------------------------------------------------------------------
@@ -782,9 +776,6 @@ public final class ContainmentHandler {
             unlock(player, null, null);
             restoreGameMode(player, gameMode);
             ContainmentNetwork.sendContained(player, false);
-            if (player.isAlive()) {
-                player.displayClientMessage(Component.translatable("message.changed_mythos.containment.released"), true);
-            }
             return;
         }
         lockInside(player, containerLevel, binding.pos());

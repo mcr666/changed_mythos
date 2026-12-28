@@ -32,7 +32,9 @@ import java.util.UUID;
  * <ul>
  *   <li>项圈自带绑定诅咒，穿戴者无法自行取下或替换，只能由其他玩家潜行空手右键取下；</li>
  *   <li>其他玩家手持项圈右键目标玩家可为其戴上并成为主人；也可由目标自行穿戴后，由其他玩家空手右键认主；</li>
- *   <li>主人空手右键已戴项圈的玩家：切换跟随 / 待命（提示沿用 Changed 的 {@code text.changed.tamed.follow/wander}）；</li>
+ *   <li>空手右键已戴项圈的玩家：打开径向控制界面（对齐 Exp2 分离后胶兽的 TamedLatexScreen）——
+ *       界面内可查看背包、主人可切换跟随 / 待命与工作模式（待命 / 钓鱼 / 挖矿，各模式只能做各模式的事）、
+ *       其他玩家可取下项圈；</li>
  *   <li>跟随状态下自动被牵引向主人，距离 ≥ 12 格时直接传送到主人身边（同 Changed 的 {@code LandFollowOwnerGoal}）。</li>
  * </ul>
  */
@@ -42,6 +44,11 @@ public final class TamingCollarHandler {
     public static final String TAG_OWNER = "Owner";
     /** 项圈 NBT：是否跟随主人 */
     public static final String TAG_FOLLOWING = "Following";
+    /** 项圈 NBT：工作模式（0=待命，1=钓鱼，2=挖矿） */
+    public static final String TAG_WORK = "WorkMode";
+    public static final int WORK_NONE = 0;
+    public static final int WORK_FISHING = 1;
+    public static final int WORK_MINING = 2;
     /** 与主人距离超过该值时直接传送到主人身边（对齐 LandFollowOwnerGoal） */
     private static final double TELEPORT_DISTANCE = 12.0D;
     /** 超过该距离开始被牵引向主人（格） */
@@ -175,17 +182,37 @@ public final class TamingCollarHandler {
         if (!(target instanceof ServerPlayer serverTarget)) {
             return;
         }
-        boolean handled = serverActor.isShiftKeyDown()
-                ? removeCollar(serverActor, serverTarget, collar)
-                : claimOrToggle(serverActor, serverTarget, collar);
-        if (handled) {
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.CONSUME);
+        // 空手右键：打开径向控制界面（对齐 Exp2 分离后胶兽的 TamedLatexScreen），
+        // 跟随 / 工作模式 / 取下项圈均在界面内操作
+        if (serverActor.containerMenu == serverActor.inventoryMenu) {
+            mcr.changed_mythos.menu.CollaredPlayerMenu.open(serverActor, serverTarget);
         }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.CONSUME);
+    }
+
+    /** 获取玩家项圈的当前工作模式（未穿戴 / 无 NBT 时为待命）。 */
+    public static int getWorkMode(Player player) {
+        CompoundTag tag = getWornCollar(player).getTag();
+        return tag != null ? tag.getInt(TAG_WORK) : WORK_NONE;
+    }
+
+    /** 仅主人可切换工作模式（待命 → 钓鱼 → 挖矿 → 待命），切换后提示。 */
+    public static boolean cycleWorkMode(ServerPlayer actor, ServerPlayer target, ItemStack collar) {
+        CompoundTag tag = collar.getOrCreateTag();
+        if (tag.hasUUID(TAG_OWNER) && !tag.getUUID(TAG_OWNER).equals(actor.getUUID())) {
+            return false;
+        }
+        int mode = (tag.getInt(TAG_WORK) + 1) % 3;
+        tag.putInt(TAG_WORK, mode);
+        actor.displayClientMessage(Component.translatable("message.changed_mythos.taming_collar.work_set",
+                Component.translatable("gui.changed_mythos.collared_player.work."
+                        + (mode == WORK_FISHING ? "fishing" : mode == WORK_MINING ? "mining" : "none"))), true);
+        return true;
     }
 
     /** 其他玩家潜行空手右键：取下项圈并清除主人 / 跟随状态。 */
-    private static boolean removeCollar(ServerPlayer actor, ServerPlayer target, ItemStack collar) {
+    public static boolean removeCollar(ServerPlayer actor, ServerPlayer target, ItemStack collar) {
         AccessorySlotType slot = findCollarSlot(target);
         if (slot == null) {
             return false;
@@ -209,7 +236,7 @@ public final class TamingCollarHandler {
     }
 
     /** 无主时认主并开始跟随；有主时仅主人可切换跟随 / 待命。 */
-    private static boolean claimOrToggle(ServerPlayer actor, ServerPlayer target, ItemStack collar) {
+    public static boolean claimOrToggle(ServerPlayer actor, ServerPlayer target, ItemStack collar) {
         CompoundTag tag = collar.getOrCreateTag();
         if (!tag.hasUUID(TAG_OWNER)) {
             tag.putUUID(TAG_OWNER, actor.getUUID());

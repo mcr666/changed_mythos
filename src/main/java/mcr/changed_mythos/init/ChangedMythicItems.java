@@ -3,6 +3,7 @@ package mcr.changed_mythos.init;
 import mcr.changed_mythos.ChangedMythic;
 import mcr.changed_mythos.item.BeastSoulItem;
 import mcr.changed_mythos.item.EverbloomFlowerItem;
+import mcr.changed_mythos.item.MagicBeansItem;
 import mcr.changed_mythos.item.ReshapeVowItem;
 import mcr.changed_mythos.item.RestraintAccessoryItem;
 import mcr.changed_mythos.item.YaogaoMirrorItem;
@@ -72,6 +73,10 @@ public class ChangedMythicItems {
                     RestraintAccessoryItem.Kind.CLAW_TIPS,
                     new Item.Properties().stacksTo(1)));
 
+    /** 魔法肉球（自 ssc-extras magic_beans 移植的可食用变身道具）：吃下后长出永久肉垫（摔落 -50%、击退抗性 +25%）。 */
+    public static final RegistryObject<Item> MAGIC_BEANS =
+            ITEMS.register("magic_beans", () -> new MagicBeansItem(new Item.Properties().stacksTo(16)));
+
     /** 永茂之花：攻击伤害 4、耐久 256 的花之武器，自带夺灵者 III 附魔（任意树叶 + 任意八朵花合成）。 */
     public static final RegistryObject<Item> EVERBLOOM_FLOWER =
             ITEMS.register("fragrant_corsage", () -> new EverbloomFlowerItem(
@@ -106,6 +111,7 @@ public class ChangedMythicItems {
                         output.accept(TAMING_COLLAR.get().getDefaultInstance());
                         output.accept(BLINDING_REIN.get());
                         output.accept(NETHERITE_CLAW_TIPS.get());
+                        output.accept(MAGIC_BEANS.get());
                         output.accept(EVERBLOOM_FLOWER.get().getDefaultInstance());
                         // 按物品类型分组排序：信物 → 注射器 → 烧瓶 → 箭矢（每组内按形态顺序）
                         for (ChangedMythicForms.FormDef def : ChangedMythicForms.ALL) {

@@ -13,6 +13,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -39,15 +40,35 @@ import net.minecraftforge.fml.common.Mod;
 public final class RestraintAccessories {
     /** 驯服项圈挣扎打开栅栏门的概率（与 SSC-Extras 一致 5%） */
     private static final double FENCE_GATE_STRUGGLE_CHANCE = 0.05D;
-    /** 爪尖近战伤害加成：+5（随穿戴状态动态挂载的瞬态属性修饰符） */
+    /**
+     * 爪尖加成（对齐 ssc-extras 爪棘果满生长数值）：徒手（主手为空）近战伤害 +3（瞬态属性修饰符）；
+     * 穿戴时击退抗性 +25%（ssc 脚部爪的最大值）；徒手挖掘速度按石质工具水平加成（BreakSpeed 事件 ×4）。
+     */
     private static final java.util.UUID CLAW_TIPS_DAMAGE_ID =
             java.util.UUID.fromString("8f2b1c3d-4e5f-4a6b-8c9d-0e1f2a3b4c5d");
     private static final net.minecraft.world.entity.ai.attributes.AttributeModifier CLAW_TIPS_DAMAGE =
             new net.minecraft.world.entity.ai.attributes.AttributeModifier(CLAW_TIPS_DAMAGE_ID,
-                    "changed_mythos_claw_tips", 5.0D,
+                    "changed_mythos_claw_tips", 3.0D,
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION);
+    private static final java.util.UUID CLAW_TIPS_KNOCKBACK_ID =
+            java.util.UUID.fromString("9a3c2d4e-5f60-4b7c-9d0e-1f2a3b4c5d6e");
+    private static final net.minecraft.world.entity.ai.attributes.AttributeModifier CLAW_TIPS_KNOCKBACK =
+            new net.minecraft.world.entity.ai.attributes.AttributeModifier(CLAW_TIPS_KNOCKBACK_ID,
+                    "changed_mythos_claw_tips", 0.25D,
                     net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION);
 
     private RestraintAccessories() {
+    }
+
+    /** 爪尖徒手挖掘：主手为空时挖掘速度按石质工具水平加成（×4，对齐 ssc 爪棘果的石镐级）。 */
+    @SubscribeEvent
+    public static void onBreakSpeed(net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed event) {
+        var player = event.getEntity();
+        if (player.isSpectator() || !wearing(player, RestraintAccessoryItem.Kind.CLAW_TIPS)
+                || !player.getMainHandItem().isEmpty()) {
+            return;
+        }
+        event.setNewSpeed(event.getNewSpeed() * 4.0F);
     }
 
     /** 检查玩家的 Changed 饰品栏中是否穿戴了指定类型的束缚饰品。 */
@@ -101,14 +122,17 @@ public final class RestraintAccessories {
 
     @SubscribeEvent
     public static void onBreakBlock(BlockEvent.BreakEvent event) {
-        if (collarRestricted(event.getPlayer())) {
+        // 挖矿模式下允许挖掘，其余模式禁破坏
+        if (collarRestricted(event.getPlayer())
+                && TamingCollarHandler.getWorkMode(event.getPlayer()) != TamingCollarHandler.WORK_MINING) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
-        if (collarRestricted(event.getEntity())) {
+        if (collarRestricted(event.getEntity())
+                && TamingCollarHandler.getWorkMode(event.getEntity()) != TamingCollarHandler.WORK_MINING) {
             event.setUseBlock(Event.Result.DENY);
             event.setUseItem(Event.Result.DENY);
             event.setCanceled(true);
@@ -142,10 +166,39 @@ public final class RestraintAccessories {
         }
     }
 
+    /** 钓鱼模式下仅允许使用鱼竿右键（待命 / 挖矿模式禁止一切物品右键使用）。 */
+    @SubscribeEvent
+    public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+        Player player = event.getEntity();
+        if (!collarRestricted(player)) {
+            return;
+        }
+        boolean fishingMode = TamingCollarHandler.getWorkMode(player) == TamingCollarHandler.WORK_FISHING
+                && event.getItemStack().is(net.minecraft.world.item.Items.FISHING_ROD);
+        if (!fishingMode) {
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
+        }
+    }
+
     @SubscribeEvent
     public static void onUseItemStart(LivingEntityUseItemEvent.Start event) {
         if (event.getEntity() instanceof Player player && collarRestricted(player)) {
+            // 持续使用型物品（弓 / 食物 / 盾等）：钓鱼模式下仅放行鱼竿（鱼竿无持续使用，此处仅兜底）
+            boolean fishingMode = TamingCollarHandler.getWorkMode(player) == TamingCollarHandler.WORK_FISHING
+                    && event.getItem().is(net.minecraft.world.item.Items.FISHING_ROD);
+            if (!fishingMode) {
+                event.setCanceled(true);
+            }
+        }
+    }
+
+    /** 佩戴者自身的实体交互（骑乘、交易、上船等）一律禁止——各模式只做各模式的事。 */
+    @SubscribeEvent
+    public static void onWearerEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        if (event.getEntity() != event.getTarget() && collarRestricted(event.getEntity())) {
             event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
         }
     }
 
@@ -168,15 +221,37 @@ public final class RestraintAccessories {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
-        // 爪尖近战伤害加成：按穿戴状态动态挂载 / 移除瞬态修饰符（不持久化，避免状态残留）
+        // 爪尖属性加成：按穿戴状态动态挂载 / 移除瞬态修饰符（不持久化，避免状态残留）
+        boolean clawTips = !serverPlayer.isSpectator() && wearing(serverPlayer, RestraintAccessoryItem.Kind.CLAW_TIPS);
+        // 爪尖占用脚部：穿戴爪尖时无法穿靴子——任何途径装备的靴子立即退回背包（满则掉落）
+        if (clawTips) {
+            ItemStack boots = serverPlayer.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET);
+            if (boots.getItem() instanceof net.minecraft.world.item.ArmorItem armor
+                    && armor.getEquipmentSlot() == net.minecraft.world.entity.EquipmentSlot.FEET) {
+                serverPlayer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, ItemStack.EMPTY);
+                if (!serverPlayer.getInventory().add(boots)) {
+                    serverPlayer.drop(boots, false);
+                }
+                serverPlayer.displayClientMessage(
+                        Component.translatable("message.changed_mythos.claw_tips.no_boots"), true);
+            }
+        }
         var attr = serverPlayer.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
         if (attr != null) {
-            boolean shouldHave = !serverPlayer.isSpectator()
-                    && wearing(serverPlayer, RestraintAccessoryItem.Kind.CLAW_TIPS);
-            if (shouldHave && attr.getModifier(CLAW_TIPS_DAMAGE_ID) == null) {
+            // 徒手（主手为空）才有攻击加成，对齐爪棘果 handGrowth 只在 EmptySlot.bareMainHand 时生效
+            boolean bare = clawTips && serverPlayer.getMainHandItem().isEmpty();
+            if (bare && attr.getModifier(CLAW_TIPS_DAMAGE_ID) == null) {
                 attr.addTransientModifier(CLAW_TIPS_DAMAGE);
-            } else if (!shouldHave && attr.getModifier(CLAW_TIPS_DAMAGE_ID) != null) {
+            } else if (!bare && attr.getModifier(CLAW_TIPS_DAMAGE_ID) != null) {
                 attr.removeModifier(CLAW_TIPS_DAMAGE_ID);
+            }
+        }
+        var knockback = serverPlayer.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+        if (knockback != null) {
+            if (clawTips && knockback.getModifier(CLAW_TIPS_KNOCKBACK_ID) == null) {
+                knockback.addTransientModifier(CLAW_TIPS_KNOCKBACK);
+            } else if (!clawTips && knockback.getModifier(CLAW_TIPS_KNOCKBACK_ID) != null) {
+                knockback.removeModifier(CLAW_TIPS_KNOCKBACK_ID);
             }
         }
         if (reinActive(serverPlayer) && serverPlayer.tickCount % 20 == 0) {

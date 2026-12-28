@@ -322,19 +322,17 @@ public abstract class MurmolFormModel<T extends ChangedEntity> extends AdvancedH
         float bodyY = (pos == null ? 0.0F : pos.y()) + baseY
                 + (entity.isCrouching() ? CROUCH_RENDER_Y_DELTA : 0.0F);
         float bodyZ = pos == null ? 0.0F : pos.z();
-        // Changed 在 setupRotations 之后才施加渲染缩放（0.15.7 无 SCALE 属性，由渲染器 scale() 按 mythosScale 施加），
-        // 而 Murmol 是先缩放再 setupRotations。这里按渲染缩放做共轭（位移乘 scale、旋转不变），让 body 偏移随体型一同缩放；
-        // 否则大体型形态（狰/黯忿）悬空、小体型形态（落瓣春花）下陷。
-        float renderScale = entity instanceof MurmolFormEntity form ? form.mythosScale() : 1.0F;
-        poseStack.translate(-bodyX * BODY_PIXEL_SCALE * renderScale,
-                (bodyY * BODY_PIXEL_SCALE + 0.75F) * renderScale,
-                bodyZ * BODY_PIXEL_SCALE * renderScale);
+        // 缩放由渲染器的 scaleForBPI 钩子在 setupRotations 之前施加（先缩放后旋转，对齐 Murmol 顺序），
+        // 此处的 body 偏移处于已缩放坐标系，会随体型自动缩放，无需再做共轭。
+        poseStack.translate(-bodyX * BODY_PIXEL_SCALE,
+                bodyY * BODY_PIXEL_SCALE + 0.75F,
+                bodyZ * BODY_PIXEL_SCALE);
         if (rot != null) {
             poseStack.mulPose(Axis.ZP.rotationDegrees(rot.z()));
             poseStack.mulPose(Axis.YP.rotationDegrees(-rot.y()));
             poseStack.mulPose(Axis.XP.rotationDegrees(-rot.x()));
         }
-        poseStack.translate(0.0F, -0.75F * renderScale, 0.0F);
+        poseStack.translate(0.0F, -0.75F, 0.0F);
     }
 
     @Override

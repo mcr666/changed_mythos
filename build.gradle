@@ -129,6 +129,13 @@ tasks.named('jar', Jar).configure {
     exclude 'dev/tr7zw/**' // FirstPersonModel stub 不打进 JAR
 }
 
+// jarJar 任务会重新打包（产出 -all.jar），不继承 jar 任务的 exclude，
+// 必须单独排除 stub，否则 -all.jar 携带 dev/tr7zw/firstperson/api 会与
+// 独立安装的 firstperson 模组导出同一包，触发 JPMS 分裂包启动崩溃
+tasks.named('jarJar', Jar).configure {
+    exclude 'dev/tr7zw/**'
+}
+
 mixin {
     add sourceSets.main, 'changed_mythos.refmap.json'
     config 'changed_mythos.mixins.json'

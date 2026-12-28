@@ -85,7 +85,7 @@ public final class RestraintCommands {
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("restraint")
+        event.getDispatcher().register(Commands.literal("mythos")
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("apply")
                         .then(kindArgument(ctx -> runForTargets(ctx, List.of(ctx.getSource().getPlayerOrException()), true),
@@ -111,7 +111,19 @@ public final class RestraintCommands {
                                         .executes(RestraintCommands::vowRelease))))
                 .then(Commands.literal("uncontain")
                         .then(Commands.argument("target", EntityArgument.entity())
-                                .executes(RestraintCommands::uncontain))));
+                                .executes(RestraintCommands::uncontain)))
+                .then(Commands.literal("paw")
+                        .executes(ctx -> togglePads(ctx, List.of(ctx.getSource().getPlayerOrException())))
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .executes(ctx -> togglePads(ctx, EntityArgument.getPlayers(ctx, "targets"))))));
+    }
+
+    /** 开关目标玩家的肉垫渲染（默认执行者本人；渲染开合不影响肉垫的减伤 / 击退抗性效果）。 */
+    private static int togglePads(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> targets) {
+        for (ServerPlayer target : targets) {
+            mcr.changed_mythos.handler.PadsHandler.toggleRender(target);
+        }
+        return targets.size();
     }
 
     /** kind 参数：省略 targets 时默认作用于指令执行者本人。 */
@@ -294,7 +306,6 @@ public final class RestraintCommands {
             // 登记转运记录（无时限）：下一 tick 起按掉落物状态固定在远处，被拾起后绑定持有者视角
             ContainmentTransit.get(level.getServer()).start(target.getUUID(),
                     target.gameMode.getGameModeForPlayer().getId(), Long.MAX_VALUE);
-            target.displayClientMessage(Component.translatable("message.changed_mythos.containment.entered_item"), true);
         }
         level.playSound(null, target.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 1.0F, 0.8F);
         source.sendSuccess(() -> Component.translatable(placeBlock

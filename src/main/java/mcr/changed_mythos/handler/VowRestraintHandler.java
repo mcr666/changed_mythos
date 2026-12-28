@@ -47,7 +47,8 @@ import java.util.UUID;
 /**
  * 契约之证拴缚的服务端权威限制（行为对齐 ssc-extras 的 restrained）：
  * <ul>
- *   <li>玩家或生物触碰契约之证方块即被拴在该方块中心（也可由指令拴在栏杆上）；
+ *   <li>玩家或生物触碰契约之证方块即被拴在该方块中心（也可由指令拴在栏杆上，
+ *       或用契约之证右键选中栏杆后右键玩家拴缚——三种途径共用同一拴缚存档）；
  *       允许在锚点方块中心 {@link ReshapeVowItem#RANGE} 格球形半径内自由移动（含 y 高度），
  *       越界则沿连线拉回球面并清零速度，跨维度会被拉回锚点所在维度；
  *       锚点方块被破坏 / 玩家死亡 / 切旁观者时自动解除；</li>
@@ -64,8 +65,21 @@ public final class VowRestraintHandler {
     private static final int[][] HORIZONTAL = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
     /** 拴缚时吸附到栏杆旁的水平距离（格） */
     private static final double BESIDE_DISTANCE = 1.1D;
+    /** 各玩家通过右键栏杆选中的拴缚锚点（仅服务端会话内有效） */
+    private static final Map<UUID, BlockPos> SELECTED_ANCHORS = new java.util.HashMap<>();
 
     private VowRestraintHandler() {
+    }
+
+    /** 记录玩家选中的拴缚锚点（右键栏杆 / 契约之证方块时调用）。 */
+    public static void setSelected(Player player, BlockPos pos) {
+        SELECTED_ANCHORS.put(player.getUUID(), pos.immutable());
+    }
+
+    /** 取出并清除玩家选中的锚点（拴缚成功后调用）。 */
+    @Nullable
+    private static BlockPos takeSelected(ServerPlayer player) {
+        return SELECTED_ANCHORS.remove(player.getUUID());
     }
 
     public static boolean isBound(Player player) {
@@ -308,11 +322,65 @@ public final class VowRestraintHandler {
 
     @SubscribeEvent
     public static void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
+        // 手持契约之证右键玩家：拴在其选中的锚点（栏杆 / 契约之证方块）中心
+        if (tryBindWithVowItem(event)) {
+            return;
+        }
         if (!interactionLocked(event.getEntity())) {
             return;
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.FAIL);
+    }
+
+    /**
+     * 契约之证选中栏杆后的拴缚：手持契约之证右键玩家，将其拴在 {@link #setSelected} 记录的锚点上。
+     * 恢复自旧的「选中栏杆 → 右键玩家」流程，与放置契约之证方块并存。
+     */
+    private static boolean tryBindWithVowItem(PlayerInteractEvent.EntityInteractSpecific event) {
+        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
+                || !(event.getEntity() instanceof ServerPlayer actor)
+                || !(event.getItemStack().getItem() instanceof ReshapeVowItem)
+                || !(event.getTarget() instanceof ServerPlayer target)
+                || actor == target) {
+            return false;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.CONSUME);
+        BlockPos anchor = takeSelected(actor);
+        if (anchor == null) {
+            actor.displayClientMessage(Component.translatable(
+                    "message.changed_mythos.reshape_vow.no_selection"), true);
+            return true;
+        }
+        ServerLevel anchorLevel = actor.serverLevel();
+        if (!ReshapeVowItem.isAnchor(anchorLevel.getBlockState(anchor))) {
+            actor.displayClientMessage(Component.translatable(
+                    "message.changed_mythos.reshape_vow.anchor_stale"), true);
+            return true;
+        }
+        if (!target.isAlive() || target.isSpectator()
+                || !net.ltxprogrammer.changed.process.ProcessTransfur.isPlayerTransfurred(target)) {
+            actor.displayClientMessage(Component.translatable(
+                    "message.changed_mythos.reshape_vow.not_transfurred"), true);
+            return true;
+        }
+        MinecraftServer server = actor.getServer();
+        if (server == null) {
+            return true;
+        }
+        VowBindings.get(server).bind(target.getUUID(), anchorLevel.dimension(), anchor);
+        teleportBesideFence(target, anchorLevel, anchor);
+        VowNetwork.sendBound(target, true);
+        VowNetwork.broadcastBindings(server);
+        refreshAnchor(server, anchorLevel.dimension(), anchor);
+        target.level().playSound(null, target.blockPosition(), SoundEvents.LEASH_KNOT_PLACE, SoundSource.PLAYERS, 1.0F, 1.0F);
+        target.displayClientMessage(Component.translatable("message.changed_mythos.reshape_vow.bound",
+                anchor.getX(), anchor.getY(), anchor.getZ()), true);
+        actor.displayClientMessage(Component.translatable("commands.changed_mythos.restraint.vow_bound",
+                target.getDisplayName(), anchorLevel.dimension().location().toString(),
+                anchor.getX(), anchor.getY(), anchor.getZ()), true);
+        return true;
     }
 
     @SubscribeEvent

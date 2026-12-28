@@ -10,10 +10,13 @@ import net.ltxprogrammer.changed.init.ChangedAttributes;
 import net.ltxprogrammer.changed.util.Color3;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.network.NetworkHooks;
 import net.minecraftforge.network.PlayMessages;
@@ -25,8 +28,9 @@ import java.util.Objects;
 /**
  * 黯忿（Dark Fury）—— 自 MurmolMod 移植。
  * Murmol 属性修饰：生命 +10、护甲 +4、体型 +0.6、攻击 +1.5、击退 +0.5、移速 +0.01。
+ * 实现 {@link MythosSaddleMount}：拥有 Changed 的鞍槽位，装鞍后可被骑乘。
  */
-public class DarkFuryEntity extends MurmolFormEntity {
+public class DarkFuryEntity extends MurmolFormEntity implements MythosSaddleMount {
     public static AttributeSupplier.Builder createDarkFuryAttributes() {
         return ChangedEntity.createLatexAttributes();
     }
@@ -44,6 +48,19 @@ public class DarkFuryEntity extends MurmolFormEntity {
     @Override
     public float mythosScale() {
         return 1.6F;
+    }
+
+    /** 装鞍 / 取鞍 / 骑乘交互（对齐 Changed LatexTaur 的鞍座机制）。 */
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        InteractionResult result = this.mythosMountInteract(player, hand);
+        return result != InteractionResult.PASS ? result : super.mobInteract(player, hand);
+    }
+
+    /** 骑乘点高度：0.8 × 体型缩放。 */
+    @Override
+    public double getPassengersRidingOffset() {
+        return this.mythosRidingOffset();
     }
 
     public DarkFuryEntity(EntityType<? extends DarkFuryEntity> type, Level level) {

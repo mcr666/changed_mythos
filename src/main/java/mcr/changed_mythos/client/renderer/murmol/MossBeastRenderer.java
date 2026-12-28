@@ -2,6 +2,7 @@ package mcr.changed_mythos.client.renderer.murmol;
 
 import mcr.changed_mythos.ChangedMythic;
 import mcr.changed_mythos.client.models.murmol.LatexMossBeast;
+import net.ltxprogrammer.changed.entity.BasicPlayerInfo;
 import mcr.changed_mythos.entity.murmol.MossBeastEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.ltxprogrammer.changed.client.renderer.AdvancedHumanoidRenderer;
@@ -38,15 +39,11 @@ public class MossBeastRenderer extends AdvancedHumanoidRenderer<MossBeastEntity,
         this.formModel.applyBodyRenderTransform(entity, poseStack, entity.tickCount + partialTick);
     }
 
+    /** Changed 设计的 BPI 渲染缩放钩子（0.15.7 为空实现）：以脚底为原点、先缩放再 setupRotations（对齐 Murmol 顺序）。 */
     @Override
-    protected void scale(MossBeastEntity entity, PoseStack poseStack, float partialTick) {
-        super.scale(entity, poseStack, partialTick);
-        // Changed 0.15.7 的 scaleForBPI 为空，且无 getRenderScale()，此处手动应用 BPI 体型
-        float bpiSize = entity.getBasicPlayerInfo().getSize(entity);
-        if (bpiSize != 1.0F) {
-            poseStack.scale(bpiSize, bpiSize, bpiSize);
-        }
-        float scale = entity.mythosScale();
+    protected void scaleForBPI(MossBeastEntity entity, BasicPlayerInfo bpi, PoseStack poseStack) {
+        super.scaleForBPI(entity, bpi, poseStack);
+        float scale = bpi.getSize(entity) * entity.mythosScale();
         if (scale != 1.0F) {
             poseStack.scale(scale, scale, scale);
         }

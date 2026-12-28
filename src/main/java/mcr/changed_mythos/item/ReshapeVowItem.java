@@ -1,11 +1,9 @@
 package mcr.changed_mythos.item;
 
+import mcr.changed_mythos.handler.VowRestraintHandler;
 import mcr.changed_mythos.init.ChangedMythicBlocks;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -14,7 +12,6 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -22,9 +19,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
 
 /**
  * 契约之证（复用 MurmolMod reshape_vow 贴图）：
@@ -59,12 +53,27 @@ public class ReshapeVowItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
-        if (player == null || !player.isShiftKeyDown()) {
+        if (player == null) {
             return InteractionResult.PASS;
         }
         Level level = context.getLevel();
-        BlockPos placePos = context.getClickedPos().relative(context.getClickedFace());
-        return place(level, player, placePos);
+        BlockPos clickedPos = context.getClickedPos();
+        // 右键栏杆 / 契约之证方块：选中为拴缚锚点（手持契约之证右键玩家即拴在该锚点中心）
+        if (isAnchor(level.getBlockState(clickedPos))) {
+            if (!level.isClientSide) {
+                VowRestraintHandler.setSelected(player, clickedPos);
+                player.displayClientMessage(Component.translatable(
+                        "message.changed_mythos.reshape_vow.selected",
+                        clickedPos.getX(), clickedPos.getY(), clickedPos.getZ()), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        // 潜行右键非锚点方块面：贴面放置契约之证方块
+        if (!player.isShiftKeyDown()) {
+            return InteractionResult.PASS;
+        }
+        BlockPos placePos = clickedPos.relative(context.getClickedFace());
+        return place(level, placePos);
     }
 
     @Override
@@ -74,32 +83,18 @@ public class ReshapeVowItem extends Item {
             return InteractionResultHolder.pass(stack);
         }
         BlockPos placePos = player.blockPosition().relative(player.getDirection());
-        return new InteractionResultHolder<>(place(level, player, placePos), stack);
+        return new InteractionResultHolder<>(place(level, placePos), stack);
     }
 
-    /** 服务端放置契约之证方块；位置不可替换时提示失败。物品不消耗。 */
-    private static InteractionResult place(Level level, Player player, BlockPos placePos) {
+    /** 服务端放置契约之证方块（位置不可替换时静默失败）。物品不消耗，无提示文本。 */
+    private static InteractionResult place(Level level, BlockPos placePos) {
         if (!level.getBlockState(placePos).canBeReplaced()) {
-            if (!level.isClientSide) {
-                player.displayClientMessage(Component.translatable("message.changed_mythos.reshape_vow.place_fail"), true);
-            }
             return InteractionResult.FAIL;
         }
         if (!level.isClientSide) {
             level.setBlock(placePos, ChangedMythicBlocks.RESHAPE_VOW_BLOCK.get().defaultBlockState(), 3);
             level.playSound(null, placePos, SoundEvents.STONE_PLACE, SoundSource.PLAYERS, 1.0F, 1.0F);
-            if (level instanceof ServerLevel && player instanceof ServerPlayer) {
-                player.displayClientMessage(Component.translatable(
-                        "message.changed_mythos.reshape_vow.placed",
-                        placePos.getX(), placePos.getY(), placePos.getZ()), true);
-            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.changed_mythos.reshape_vow.placement")
-                .withStyle(ChatFormatting.GOLD));
     }
 }

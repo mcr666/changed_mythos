@@ -3,6 +3,7 @@ package mcr.changed_mythos.init;
 import mcr.changed_mythos.ChangedMythic;
 import mcr.changed_mythos.ability.KomainuAutoStatueAbility;
 import mcr.changed_mythos.ability.KomainuStatueAbility;
+import mcr.changed_mythos.ability.RiderControlAbility;
 import mcr.changed_mythos.ability.SporeScatterAbility;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.init.ChangedRegistry;
@@ -28,6 +29,10 @@ public class ChangedMythicAbilities {
     /** 苔叶兽散落孢子：在自身周围一圈随机洒落孢子花粒子。 */
     public static final RegistryObject<AbstractAbility<?>> SPORE_SCATTER =
             REGISTRY.register("spore_scatter", SporeScatterAbility::new);
+
+    /** 骑乘接管开关：按键切换骑乘者能否完全接管本形态的控制权（默认允许；图标为原版鞍）。 */
+    public static final RegistryObject<AbstractAbility<?>> RIDER_CONTROL =
+            REGISTRY.register("rider_control", RiderControlAbility::new);
 
     public static void register(IEventBus bus) {
         REGISTRY.register(bus);
